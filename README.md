@@ -1,4 +1,14 @@
-# v3.1.0 BÉTA – Tárhely- és mentésleltár
+# v3.2.0 BÉTA – Kamerás tankolássegéd
+
+A Tankolások → + Új rekord és a „📷 Kamerás tankolás” gomb alatt blokk- és kilométeróra-fotó választható. A kép csak átmeneti memória URL-ként jelenik meg, mentésbe, IndexedDB-be, Google Drive-ra nem kerül. A „Kép eldobása”, Mégse és lapváltás elengedi a kép URL-jét.
+
+**OCR-korlát:** a képfelismerés automatikusan csak TextDetector-kompatibilis böngészőben működik. Az iOS Safari jelenleg nem biztosítja ezt az API-t; ott a Fotók alkalmazás Élő szöveg (Live Text) szolgáltatásából kimásolt szöveget lehet beilleszteni. Nincs beépített Tesseract OCR, nincs külső hálózati API, nincs felhőbe képfeltöltés. A felismerés nem garantált.
+
+A program csak felismerhető dátumot, litert, Ft/L árat és összeget, illetve egyértelmű kilométeróra-javaslatot visz át a normál űrlapmezőkbe. Minden adat mentése a felhasználó ellenőrzését és a meglévő Mentés gombot igényli.
+
+**Kötelező tesztek:** iPhone/iPad kameraválasztó, Fotók → Élő szöveg → szöveg másolása, beillesztés, előnézet törlése; PC-n képválasztó, felismerés támogatott és nem támogatott környezetben; rosszul felismert liter/ár/összeg ne mentődjön automatikusan.
+
+# v3.2.0 BÉTA – Tárhely- és mentésleltár
 
 A v3.0 STABLE alapjaira épülő, adatmodell- és szinkronprotokoll-változás nélküli kiadás.
 
