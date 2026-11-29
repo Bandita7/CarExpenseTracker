@@ -1,10 +1,14 @@
-# CarExpense Tracker v3.0 RC1 – készülékes végső tesztmátrix
+# v3.0 STABLE – publikálás utáni ellenőrzés
+
+1. GitHub Actions: Safety & Release Check zöld. 2. A verziószám PC-n, iPhone-on és iPaden v3.0 STABLE. 3. Kézi JSON-export és offline megnyitás rendben. 4. Automatikus szinkron oda-vissza, egymást követő műveletekkel, külön JSON-mentések mellett. 5. PDF és dátummezők ellenőrzése.
+
+# CarExpense Tracker v3.0 STABLE – készülékes végső tesztmátrix
 
 **Az RC1 nem bizonyítja a minden körülményre kiterjedő, atomi többeszközös szinkront.** A következő teszteket csak külön JSON-mentések után végezd.
 
 | Terület | Eszköz / lépés | Elvárt eredmény |
 |---|---|---|
-| Telepítés | GitHub Actions, PC, iPhone, iPad | v3.0 RC1; Safety & Release Check zöld; megfelelő PWA-frissülés |
+| Telepítés | GitHub Actions, PC, iPhone, iPad | v3.0 STABLE; Safety & Release Check zöld; megfelelő PWA-frissülés |
 | Járművek | PC, iPhone, iPad | Járműkép, archivált járművek, dátumválasztók, mentés, adatlap, bal/jobb menü |
 | Megjelenés | iPhone, iPad | Sötét/világos/rendszer; normál/kompakt; négy betűméret; beállítások megtartása |
 | Adatlista | iPhone, iPad | Tankolás, szerviz, kiadás, gumik, határidők és szűrők jól láthatók |

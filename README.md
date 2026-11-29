@@ -1,4 +1,8 @@
-# CarExpense Tracker v3.0 RC1 – Release Candidate
+# CarExpense Tracker v3.0 STABLE – Release
+
+A felhasználó által kipróbált v3.0 RC1 funkcionálisan változatlan stabil kiadása. A szinkronmotor és az adatséma nem módosult. A Google Drive pontosan egyidejű, többeszközös feltöltései továbbra sem tranzakcióbiztosak; rendszeres készülékenkénti JSON-mentés javasolt.
+
+# CarExpense Tracker v3.0 STABLE – Release Candidate
 
 **Kiadásjelölt, nem stabil kiadás.** A v2.10.2 BÉTA funkcióira épülő, változatlan szinkronmotorú és változatlan `schemaVersion: 2` adatmodellű kiadás. A verziójelzések, PWA cache-azonosító, tesztcsomag és kiadás előtti dokumentáció frissült.
 
