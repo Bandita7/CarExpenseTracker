@@ -1,3 +1,13 @@
+# v3.1.0 BÉTA – Tárhely- és mentésleltár
+
+A v3.0 STABLE alapjaira épülő, adatmodell- és szinkronprotokoll-változás nélküli kiadás.
+
+A Beállítások → Adatkezelés → „Tárhely- és mentésleltár (csak olvasás)” gomb megmutatja a helyi JSON-kivonat becsült méretét, a rekorddarabszámokat, a helyi szinkronalapot, a böngészőtárhely becslését, és aktív Google Drive kapcsolat esetén az összes lapozott, kézi JSON-biztonsági mentés számát és méretét. A Drive-pillanatképek nem részei a kézi backup listának. A leltár nem töröl, nem tölt fel és nem módosít rekordot. Az eredmények tájékoztató jellegűek; a mentések tényleges visszaállíthatóságát külön kell tesztelni.
+
+Teszt: aktív/inaktív Drive bejelentkezés; több mint 100 Drive-mentés lapozása; offline állapot; helyi és Drive-adatok változatlansága; PWA frissítése PC/iPhone/iPad eszközökön.
+
+---
+
 # v3.0 STABLE – publikálás utáni ellenőrzés
 
 1. GitHub Actions: Safety & Release Check zöld. 2. A verziószám PC-n, iPhone-on és iPaden v3.0 STABLE. 3. Kézi JSON-export és offline megnyitás rendben. 4. Automatikus szinkron oda-vissza, egymást követő műveletekkel, külön JSON-mentések mellett. 5. PDF és dátummezők ellenőrzése.

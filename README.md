@@ -1,3 +1,13 @@
+# v3.1.0 BÉTA – Tárhely- és mentésleltár
+
+A v3.0 STABLE alapjaira épülő, adatmodell- és szinkronprotokoll-változás nélküli kiadás.
+
+A Beállítások → Adatkezelés → „Tárhely- és mentésleltár (csak olvasás)” gomb megmutatja a helyi JSON-kivonat becsült méretét, a rekorddarabszámokat, a helyi szinkronalapot, a böngészőtárhely becslését, és aktív Google Drive kapcsolat esetén az összes lapozott, kézi JSON-biztonsági mentés számát és méretét. A Drive-pillanatképek nem részei a kézi backup listának. A leltár nem töröl, nem tölt fel és nem módosít rekordot. Az eredmények tájékoztató jellegűek; a mentések tényleges visszaállíthatóságát külön kell tesztelni.
+
+Teszt: aktív/inaktív Drive bejelentkezés; több mint 100 Drive-mentés lapozása; offline állapot; helyi és Drive-adatok változatlansága; PWA frissítése PC/iPhone/iPad eszközökön.
+
+---
+
 # CarExpense Tracker v3.0 STABLE – Release
 
 A felhasználó által kipróbált v3.0 RC1 funkcionálisan változatlan stabil kiadása. A szinkronmotor és az adatséma nem módosult. A Google Drive pontosan egyidejű, többeszközös feltöltései továbbra sem tranzakcióbiztosak; rendszeres készülékenkénti JSON-mentés javasolt.
