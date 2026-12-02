@@ -423,3 +423,11 @@ Készíts JSON-mentést. iPhone/iPad: jármű minden dátummezője maradjon a ke
 - A szinkron, az adatmodell és a PDF-export változatlan.
 
 Ellenőrzés: telefonon legalább 5 tankolási rekord mellett Normál vs Kompakt összehasonlítás; külön-külön 4 betűméret; nagy betűméretnél vízszintes táblázatgörgetés; érintési célpontok; sötét és világos téma; navigáció és iOS dátumválasztó; újraindítás után megmaradó helyi beállítás; szinkron és JSON-export.
+
+## v3.2.2 BÉTA
+- iPhone/iPad/PC: külön kamera és galéria, mindkét fotótípus; első OCR internetkapcsolattal.
+- Shell blokk: nyers szöveg, dátum, liter, egységár, végösszeg, üzemanyag ellenőrzése.
+- ODO közeli kép, TRIP kizárása, több szám esetén kézi ellenőrzés.
+- Eldobás és kilépés felismerés közben; késői eredmény nem írhat az űrlapba.
+- Offline OCR még nem garantált; kézi bevitel és Live Text maradjon működőképes.
+- Normál mentés és Drive-szinkron regresszió.

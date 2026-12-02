@@ -28,3 +28,5 @@ test('grouped explicit total and premium fuel',()=>{const {values}=ctx.cameraFin
 test('ambiguous fuel types stay unresolved',()=>{assert.equal(ctx.cameraFindFuelValues('FS 95\nDiesel').values.fuelType,undefined)});
 test('calculated total is disclosed',()=>{const r=ctx.cameraFindFuelValues('43 L * 573 Ft/L');assert.equal(r.values.totalCost,24639);assert.ok(r.notes.join(' ').includes('számított'))});
 test('invalid calendar date stays unresolved',()=>{assert.equal(ctx.cameraFindFuelValues('2026.02.30.').values.date,undefined)});
+test('ODO label takes priority over other dashboard integers',()=>{assert.equal(ctx.cameraFindOdometer('ODO 41 247 km\n12345\nTRIP 123,4 km',39000).value,41247)});
+test('decimal trip is not an odometer',()=>{assert.equal(ctx.cameraFindOdometer('TRIP 1234,5 km',0).value,null)});

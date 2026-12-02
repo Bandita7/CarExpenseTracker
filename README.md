@@ -411,3 +411,9 @@ A Járművek űrlapon az iOS dátummező kereten belüli kijelzést és natív d
 - Normál / Kompakt: látványosan eltérő táblázatsorok, kártyák, margók és térközök.
 - Betűméret: Kicsi / Normál / Nagy / Extra nagy (készülékenként tárolt).
 - A szinkron, az adatmodell és a PDF-export változatlan.
+
+## v3.2.2 BÉTA – Local OCR Engine (online bootstrap)
+- Külön kamera/galéria mindkét fotótípushoz; automatikus OCR és űrlapjavaslat.
+- Tesseract.js 6.0.1 (Apache-2.0), core 6.0.0, hun+eng blokkhoz, eng ODO-hoz. https://github.com/naptha/tesseract.js
+- Az OCR-függőségek CDN-ről töltődnek; első és esetenként későbbi felismeréshez internet szükséges. A teljes offline OCR nincs garantálva. A fotó helyben, memóriában marad; a CDN csak programot és nyelvi adatokat szolgáltat. Élő szöveg továbbra is használható.
+- Az ODO-t közelről fotózd; ellenőrizd az átvett mezőket. A mentés kézi.
