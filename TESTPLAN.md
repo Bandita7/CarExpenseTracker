@@ -1,3 +1,13 @@
+# v3.2.4 BÉTA – Receipt & ODO Refinement
+
+1. JSON-mentés, feltöltés (.github változatlan), zöld GitHub Actions, v3.2.4 BÉTA verzió.
+2. iPhone: a Blokk beolvasása és Km-óra beolvasása gomb natív fotóválasztót nyit, a kamera/galéria/fájl elérhető; megszakított választás nem váltja át az előző képet vagy felismerési módot.
+3. Az új Shell OCR-szöveg (Ft/), vesszős ezres tagolás, egysoros szöveg, kupondátum): 2026-11-28, 43 L, 573 Ft/L, 24639 Ft, 95. Különböző felismert árak/eltérő összeg esetén ne legyen találgatás.
+4. ODO: első érintés zöld pont, második érintés téglalap, kivágott előnézet és automatikus újrafelismerés; az eredeti képen 40933 km. OCR közben a kiválasztó és újrafelismerő gombok inaktívak.
+5. Eldobás, új kép és kilépés; korábbi felismerés ne írjon át új űrlapot. Live Text, normál mentés, Drive-szinkron, PWA-frissítés regresszió. Első OCR internetkapcsolattal.
+
+---
+
 # v3.2.1 BÉTA – Receipt Parser Hotfix
 
 Shell blokk regresszió: ismételt dátumok, Ft/1, ezres tagolás, külön soros végösszeg, FS 95. Ellenőrizd a járműhöz engedélyezett üzemanyagtípust, eltérő összegeket és a kézi jóváhagyást. OCR-motor, adatséma és szinkron változatlan.

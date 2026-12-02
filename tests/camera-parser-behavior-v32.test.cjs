@@ -55,3 +55,20 @@ NYUGTASZAM: 19:55
 });
 test('subtotals are fallback only and must agree with the product',()=>{const r=ctx.cameraFindFuelValues('43 L * 573 Ft/}\nRESZOSSZESEN: 24 639 Ft');assert.equal(r.values.totalCost,24639);assert.ok(!r.notes.join(' ').includes('számított'));assert.equal(ctx.cameraFindFuelValues('43 L * 573 Ft/}\nRESZOSSZESEN: 12 345 Ft').values.totalCost,undefined)});
 test('targeted ODO line accepts attached km and rejects the supplied failed full-frame OCR',()=>{assert.equal(ctx.cameraFindOdometer('40933km',40000).value,40933);assert.equal(ctx.cameraFindOdometer('OR\nmI\nk\n2\n.\nm\n.\nOO\nmm\n5\n3\n20\n87\n8\n0\nm',40000).value,null)});
+test('v3.2.4 real Shell OCR with Ft/) and flattened lines',()=>{
+ const raw=`SHELL HUNGARY ZRT, 1113 BUDAPEST BOCSKAI ut 134-146, ADOSZAM: 10891810-2-44 " 2800 TATABÁNYA KÖZTÁRSASÁG út 5767/11. AFA Megneve § Menny Mt SZEGyebőti tn, COO #04 FS 95 #NBE 43 L * 573 Ft/) 24 639 RESZOSSZESEN: 24 639 Ft RESZOSSZESEN: 24 639 Ft Fizetéterminal kártya 24 639 Ft 2 B2C új 3 SHELL HUNGARY ZRT. SHELL TOLTOALL, 087 fa TATABÁNYA KÖZTÁRSASÁG ÚT TERMINAL ID; [redacted] ELSZAMOLO/ACQ: OTP BANK KARTYA/CARD ; VISA 2026/1 i NN 20 AID: [redacted] ENG.SZ/AUTH: [redacted] VALASZ/RESPONSE: ELFOGADVA CTLS CDCYM ELADAS - SALE OSSZEG/AMOUNT : 24,639 Ft HIVATKOZÁS : [redacted] CLUBSMART : [redacted] Ű Gyűjtött pontok: 43 | Pontegyenleg: 5821 | Ne veszitse el 0 pontjat! váltsa be kedvezményekre , ajándékokra 2026.12.31-ig! Sorkirakó feloldva a Shell Appban! 9026-11-28 19:55:03 9087 20 [redacted] (ia) Es La] 7H ot 1859/00379 NYUGTASZAM : 19:55 2026.11.28,`;
+ const {values,notes}=ctx.cameraFindFuelValues(raw);assert.equal(values.date,'2026-11-28');assert.equal(values.liters,43);assert.equal(values.unitPrice,573);assert.equal(values.totalCost,24639);assert.equal(values.fuelType,'95');assert.ok(!notes.join(' ').includes('számított'));
+});
+test('damaged Ft unit accepted only in quantity-price multiplication row',()=>{
+ assert.equal(ctx.cameraFindFuelValues('43 L * 573 Ft/)\nÖsszesen: 24 639 Ft').values.unitPrice,573);
+ assert.equal(ctx.cameraFindFuelValues('43 L * 573 Ft/?\nÖsszesen: 24 639 Ft').values.unitPrice,573);
+ assert.equal(ctx.cameraFindFuelValues('43 L\n573 Ft/)').values.unitPrice,undefined);
+});
+test('damaged unit does not override conflicting prices or totals',()=>{
+ assert.equal(ctx.cameraFindFuelValues('43 L * 573 Ft/)\nEgységár: 600 Ft/L').values.unitPrice,undefined);
+ assert.equal(ctx.cameraFindFuelValues('43 L * 573 Ft/) Összesen: 12 345 Ft').values.totalCost,undefined);
+ assert.equal(ctx.cameraFindFuelValues('43 L * 573 Ft/) RESZOSSZESEN: 24 639 Ft').values.totalCost,24639);
+});
+test('promotional dates ignored even when purchase date shares same OCR line',()=>{
+ assert.equal(ctx.cameraFindFuelValues('ajándékokra 2026.12.31-ig! NYUGTASZAM: 2026.11.28,').values.date,'2026-11-28');
+});

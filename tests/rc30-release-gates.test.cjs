@@ -10,7 +10,7 @@ test('RC1: gyári adatállomány továbbra is schemaVersion=2 és üres próbaad
  assert.equal(data.vehicles.length,0);assert.equal(data.fuel.length,0);
 });
 test('RC1: PWA cache elkülönül v2.10.2-től, offline fallback megmarad',()=>{
- assert.match(sw,/carexpense-v3\.2\.3/);
+ assert.match(sw,/carexpense-v3\.2\.4/);
  assert.match(sw,/caches\.match\('\.\/index\.html'\)/);
  assert.match(sw,/SKIP_WAITING/);
 });

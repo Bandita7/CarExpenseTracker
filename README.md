@@ -1,3 +1,14 @@
+# v3.2.4 BÉTA – Receipt & ODO Refinement
+
+- Blokk: a liter × egységár terméksor alapján a sérült `Ft/)`, `Ft/?` és hasonló OCR-egységjelek is kezelhetők; az eltérő árak nem kerülnek automatikusan kiválasztásra. A felismert összeg ellenőrzése és a számított összeg külön jelzése megmarad.
+- A sortörés nélkül felismert szövegben is több összegcímke és vásárlási dátum dolgozható fel; a promóciós lejáratokat dátumonként szűri.
+- Két közös képválasztó gomb (Blokk beolvasása / Km-óra beolvasása), `capture` nélkül. Az iOS választója kínálja a kamera, fotókönyvtár és fájl lehetőségeket; más böngészők választója eltérhet.
+- ODO kijelölés: első érintés zöld pont, második érintés téglalap, kivágott előnézet és automatikus újrafelismerés. A releváns vezérlők OCR futása közben inaktívak.
+- Az OCR-motor változatlan (Tesseract.js 6.0.1); online CDN betöltés, teljes offline OCR nem garantált. A képek ideiglenesek, kézi mentés szükséges. A szinkronmotor, az adatséma és a GitHub Actions workflow változatlan.
+- 244/244 Node-teszt, 14/14 kiadásellenőrzés. A készülékes OCR és felület tesztelése hátravan.
+
+---
+
 # v3.2.1 BÉTA – Receipt Parser Hotfix
 
 Shell blokk regresszió: ismételt dátumok, Ft/1, ezres tagolás, külön soros végösszeg, FS 95. Ellenőrizd a járműhöz engedélyezett üzemanyagtípust, eltérő összegeket és a kézi jóváhagyást. OCR-motor, adatséma és szinkron változatlan.
