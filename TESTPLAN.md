@@ -431,3 +431,11 @@ Ellenőrzés: telefonon legalább 5 tankolási rekord mellett Normál vs Kompakt
 - Eldobás és kilépés felismerés közben; késői eredmény nem írhat az űrlapba.
 - Offline OCR még nem garantált; kézi bevitel és Live Text maradjon működőképes.
 - Normál mentés és Drive-szinkron regresszió.
+
+## v3.2.3 BÉTA – regresszió
+1. JSON-mentés, feltöltés, GitHub Actions és v3.2.3 verziószám ellenőrzése.
+2. A korábbi Shell-fotó: dátum 2026-11-28, 43 L, 573 Ft/L, 24639 Ft, 95; nyers szöveg és átvett mezők ellenőrzése. A kupon lejárata nem vásárlási dátum.
+3. Az eredeti Kia-fotó: 40933 km; 526 km (hatótáv), 219.7 km (TRIP), 6.7 L/100 km nem ODO.
+4. Más kompozíciójú ODO-kép: a két sarok kijelölése és újrafelismerés; hibás vagy több számot tartalmazó kép esetén kézi ellenőrzés, ne legyen találgatás.
+5. Kép eldobása, másik fotó, űrlap elhagyása; a kijelölés és a képadatok ne maradjanak meg; késői OCR ne írjon át más űrlapot.
+6. Külön kamera/galéria és Live Text, normál tankolásmentés, Drive-szinkron, PWA-frissítés regresszió. Első OCR internetkapcsolattal.

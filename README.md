@@ -417,3 +417,10 @@ A Járművek űrlapon az iOS dátummező kereten belüli kijelzést és natív d
 - Tesseract.js 6.0.1 (Apache-2.0), core 6.0.0, hun+eng blokkhoz, eng ODO-hoz. https://github.com/naptha/tesseract.js
 - Az OCR-függőségek CDN-ről töltődnek; első és esetenként későbbi felismeréshez internet szükséges. A teljes offline OCR nincs garantálva. A fotó helyben, memóriában marad; a CDN csak programot és nyelvi adatokat szolgáltat. Élő szöveg továbbra is használható.
 - Az ODO-t közelről fotózd; ellenőrizd az átvett mezőket. A mentés kézi.
+
+## v3.2.3 BÉTA – Smart Image Processing
+- Shell OCR: `Ft/}`, vesszővel tagolt HUF, részösszeg/kártyás összeg (csak ellenőrzött tartalék), promóciós lejárati dátum kiszűrése. A hiányzó évszámot nem találgatja.
+- ODO: a teljes műszerfal helyett az eredeti képből kivágott, felnagyított egyetlen sor; fehér számjegyek küszöbölése és invertálása, szükség esetén kontrasztos második felismerés. Az automatikus kezdőterület a beküldött Kia-fotó kompozíciójára készült, nem univerzális.
+- Eltérő fotó esetén: ODO terület kijelölése → bal felső és jobb alsó sarok érintése → Szöveg felismerése újra. Csak a javasolt érték kerül az űrlapra, mentés továbbra is kézi. A kép nem kerül az adatbázisba/Drive-ra.
+- A tényleges iOS WebAssembly felismerés készüléken tesztelendő; az OCR könyvtár CDN-betöltése miatt az offline OCR továbbra sem garantált.
+- A szinkronmotor és az adatséma változatlan.

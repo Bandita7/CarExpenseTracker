@@ -3,3 +3,10 @@ const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');const h=read('
 test('camera and unrestricted gallery inputs are separate',()=>{assert.match(h,/id="camera-photo-input"[^>]+capture="environment"/);assert.match(h,/id="camera-gallery-input" type="file" accept="image\/\*" hidden/);assert.match(h,/gallery.onchange=\(\)=>selected\(gallery\)/)});
 test('photo selection invokes OCR and stale results are blocked',()=>{assert.match(h,/void recognize\(\)/);assert.match(h,/generation===job&&cameraTempUrl===url/);assert.match(h,/if\(!active\(\)\)return;box.value=text/)});
 test('pinned worker, language and local recognition',()=>{assert.match(o,/tesseract.js@6\.0\.1/);assert.match(o,/hun\+eng/);assert.match(o,/worker.recognize\(canvas\)/);assert.match(o,/worker.terminate/);assert.match(read('sw.js'),/ocr-engine\.js/)});
+test('ODO region is cropped before enlargement; single line recognition and two-tap selection',async()=>{
+ const m=await import('data:text/javascript;base64,'+Buffer.from(o).toString('base64'));
+ assert.deepEqual(m.cropBounds(1536,1152,m.DEFAULT_ODO_REGION),{x:998,y:726,w:230,h:92});
+ assert.deepEqual(m.cropBounds(100,100,{x:.9,y:.95,w:.5,h:.5}),{x:90,y:95,w:10,h:5});
+ assert.equal(m.strongOdoText('40933km\n'),true);assert.equal(m.strongOdoText('526km'),false);assert.equal(m.strongOdoText('219.7km'),false);assert.equal(m.strongOdoText('40933km\n40133km'),false);
+ assert.match(o,/gray>=205\?0:255/);assert.match(o,/mode==='odo'\?'7':'6'/);assert.match(h,/preview.onclick=e=>/);assert.match(h,/selectedRegion=region/);assert.match(h,/msg\},selectedRegion\)|textContent=msg\},selectedRegion\)/);
+});

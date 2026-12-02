@@ -30,3 +30,28 @@ test('calculated total is disclosed',()=>{const r=ctx.cameraFindFuelValues('43 L
 test('invalid calendar date stays unresolved',()=>{assert.equal(ctx.cameraFindFuelValues('2026.02.30.').values.date,undefined)});
 test('ODO label takes priority over other dashboard integers',()=>{assert.equal(ctx.cameraFindOdometer('ODO 41 247 km\n12345\nTRIP 123,4 km',39000).value,41247)});
 test('decimal trip is not an odometer',()=>{assert.equal(ctx.cameraFindOdometer('TRIP 1234,5 km',0).value,null)});
+test('real Shell Tesseract transcript: damaged year, voucher date, Ft/}, comma grouped HUF and missing total line',()=>{
+ const raw=`SHELL. HUNGARY 2RT,
+1113 BUDAPEST
+: 2800 TATABANYA
+AFA Megnevezés
+Menny. ME 67 Bayedoar os
+000 104 FS 95 #NB#
+43 L * 573 Ft/} 24 639
+RESZOSSZESEN: 24 639 Ft
+RESZOSSZESEN: 24 639 Ft
+Fizetőterminál kártya 24 639 Ft
+ELADAS - SALE
+OSSZEG/AMOUNT :
+24,639 Ft
+Gyűjtött pontok: 43
+Pontegyenleg: 5821
+váltsa be kedvezményekre ,
+ajándékokra 2026.12.31-ig!
+9026-11-28 19:55:03 9087 20
+NYUGTASZAM: 19:55
+2026.11.28,`;
+ const {values,notes}=ctx.cameraFindFuelValues(raw);assert.equal(values.date,'2026-11-28');assert.equal(values.liters,43);assert.equal(values.unitPrice,573);assert.equal(values.totalCost,24639);assert.equal(values.fuelType,'95');assert.ok(!notes.join(' ').includes('számított'));
+});
+test('subtotals are fallback only and must agree with the product',()=>{const r=ctx.cameraFindFuelValues('43 L * 573 Ft/}\nRESZOSSZESEN: 24 639 Ft');assert.equal(r.values.totalCost,24639);assert.ok(!r.notes.join(' ').includes('számított'));assert.equal(ctx.cameraFindFuelValues('43 L * 573 Ft/}\nRESZOSSZESEN: 12 345 Ft').values.totalCost,undefined)});
+test('targeted ODO line accepts attached km and rejects the supplied failed full-frame OCR',()=>{assert.equal(ctx.cameraFindOdometer('40933km',40000).value,40933);assert.equal(ctx.cameraFindOdometer('OR\nmI\nk\n2\n.\nm\n.\nOO\nmm\n5\n3\n20\n87\n8\n0\nm',40000).value,null)});
