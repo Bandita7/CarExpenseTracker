@@ -1,3 +1,7 @@
+# v3.2.1 BÉTA – Receipt Parser Hotfix
+
+Shell blokk regresszió: ismételt dátumok, Ft/1, ezres tagolás, külön soros végösszeg, FS 95. Ellenőrizd a járműhöz engedélyezett üzemanyagtípust, eltérő összegeket és a kézi jóváhagyást. OCR-motor, adatséma és szinkron változatlan.
+
 # v3.2.0 BÉTA – Kamerás tankolássegéd
 
 A Tankolások → + Új rekord és a „📷 Kamerás tankolás” gomb alatt blokk- és kilométeróra-fotó választható. A kép csak átmeneti memória URL-ként jelenik meg, mentésbe, IndexedDB-be, Google Drive-ra nem kerül. A „Kép eldobása”, Mégse és lapváltás elengedi a kép URL-jét.
