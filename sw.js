@@ -1,5 +1,5 @@
-const CACHE='carexpense-v3.2.4';
-const ASSETS=['./','./index.html','./ocr-engine.js','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png'];
+const CACHE='carexpense-v3.2.6';
+const ASSETS=['./','./index.html','./ocr-engine.js?v=3.2.5','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./ui/dashboard.css?v=3.2.6','./ui/dashboard.js?v=3.2.6','./ui/mark.svg','./ui/waves.svg','./ui/estate.svg','./ui/Inter400.woff','./ui/Inter700.woff','./ui/Manrope400.woff','./ui/Manrope700.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('carexpense-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

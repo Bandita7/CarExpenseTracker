@@ -1,3 +1,57 @@
+# CarExpense Tracker v3.2.6 BÉTA
+
+## Frissítés a 3.2.5 verzióról
+
+1. A jelenlegi alkalmazásban nyisd meg a **Beállítások → Adatkezelés** menüt, és készíts JSON biztonsági mentést.
+2. A ZIP teljes tartalmát másold a régi kiadás helyére. Az új **ui/** mappa tartalmazza a stíluslapot, a műszerfal működését, az illusztrációkat, a betűtípusokat és a licenceket. A mappaszerkezet maradjon meg.
+3. Ugyanazon a webcímen, a megszokott böngészőből vagy a már telepített alkalmazásból nyisd meg a programot internetkapcsolattal. Ha felajánlja a frissítést, aktiváld. A **Beállítások → Névjegy** alatt a v3.2.6 BÉTA verziót keresd. Ellenőrizd az autódat és az utolsó tankolást. A helyi tárolót hagyd meg.
+4. A sötétzöld felület az alapértelmezés új telepítéskor. A korábban elmentett világos vagy rendszer szerinti színséma megmarad. A terv szerinti sötét megjelenéshez válaszd a **Beállítások → Megjelenés → Színséma → Sötét** lehetőséget.
+
+## A B terv alapján készült műszerfal
+
+- Az **Áttekintés** a kiválasztott autó saját fotóját használja. Ha nincs fotó, egy kombi illusztrációja jelenik meg. Az óraállás a rögzített adatokból származik.
+- A grafikon a legutóbbi 3, 6 vagy 12 értékelhető tankolási szakaszt mutatja. Az átlag a tankolt mennyiségek összege osztva a teljes megtett úttal, száz kilométerre vetítve. Az Áttekintésen az évszűrő a szakasz záródátumára vonatkozik. A külön összesített fogyasztási kártya az összes év szakaszait mutatja. A részleges tankolások miatt az értékek tájékoztató jellegűek.
+- Telefonon alul az **Áttekintés**, a **Tankolás** és a **Napló** érhető el. A többi menüpontot a felső menügomb nyitja. A napló mobilon kártyás, nagy képernyőn táblázatos. A dátumszűrés, az ismeretlen üzemanyagok besorolása és a JSON-mentés a **Szűrők és műveletek** gomb mögött található.
+- Számítógépen a bal oldali **Új tankolás** nyitja meg a bevitelt. A mellette megjelenő grafikon az összes év legutóbbi szakaszait veszi figyelembe.
+- A **Telitank** és az **Összevont tankolás** a saját feliratával is kapcsolható. A jelölőnégyzetek követik a rendszer csökkentett mozgás beállítását.
+
+## Tankolás
+
+A kilométeróra állását kézzel, egész kilométerben kell megadni. A dátum és az óraállás alapján megjelenik az előző tankolás óta megtett út, amikor kiszámítható. Az összeg szerkeszthető, a mennyiség vagy az egységár módosítása újraszámolja.
+
+A **Blokk beolvasása** gombbal választhatsz képet. A **Blokkszöveg / Élő szöveg** alatt a szöveg közvetlenül beilleszthető. A beolvasó a dátumot, a mennyiséget, az egységárat, a végösszeget és az üzemanyagtípust veheti át. Mentés előtt ellenőrizd az adatokat. A fotó és a nyers szöveg kimarad a mentésből. A Tesseract.js 6.0.1 a böngészőben fut, a felismerő betöltéséhez internet kellhet. A kézi rögzítés a PWA első sikeres betöltése után offline is használható.
+
+Az adatséma, a helyi adatbázis, a blokkfelismerő motor, a Drive-szinkron és a GitHub Actions munkafolyamat a 3.2.5 alapjaira épül. A projekt gyökeréből a `node --test tests/*.test.cjs` és a `node scripts/release-check.cjs` futtatásával ellenőrizheted a kiadást.
+
+---
+
+## Korábbi kiadások leírása
+
+Az alábbi szövegek a korábbi verziók használatát dokumentálják.
+
+
+# CarExpense Tracker v3.2.5 BÉTA
+
+## Tankolás
+
+- A kilométeróra állását kézzel, egész kilométerben írd be. A kötelező mező mobilon számbillentyűzetet kér. Az alkalmazás a régi bejegyzéseket változatlanul hagyja.
+- A **Blokk beolvasása** egyetlen képválasztót nyit. A böngészőtől függően kamerából, galériából vagy fájlból választhatsz legfeljebb 15 MB-os képet. Képválasztás után a felismerés automatikusan elindul. Az űrlap alján a **Blokkszöveg ellenőrzése vagy beillesztése** résznél az iPhone Élő szöveg funkciójával kimásolt szöveget is beillesztheted.
+- A blokk csak a dátumot, a mennyiséget, az egységárat, az összeget és az üzemanyagtípust töltheti ki. Mentés előtt ellenőrizd az adatokat. A **Kép eldobása** a fotót és a felismert szöveget törli, a mezőkbe átvett értékeket meghagyja.
+- A Tesseract.js 6.0.1 a böngészőben fut. Betöltéséhez internet kellhet. A blokkfotó és a nyers szöveg nem része a mentésnek és a szinkronnak.
+
+## Frissítés
+
+1. A Beállításokban készíts JSON biztonsági mentést.
+2. A ZIP tartalmát bontsd ki a korábbi verzió helyére, a mappaszerkezet megtartásával. A GitHub Actions munkafolyamat, az adatséma és a Drive-szinkron változatlan.
+3. Nyisd meg újra az alkalmazást, és ellenőrizd a v3.2.5 BÉTA verziót a Névjegyben. A korábbi adatok megtartásához ugyanazt a webcímet használd.
+4. A kiadás ellenőrzésére a projekt gyökeréből futtatható a `node --test tests/*.test.cjs` és a `node scripts/release-check.cjs`.
+
+---
+
+## Korábbi verziók archívuma
+
+Az alábbi leírások a korábbi kiadásokra vonatkoznak. A kilométeróra fotós felismerése a 3.2.5 verzióból kikerült.
+
 # v3.2.4 BÉTA – Receipt & ODO Refinement
 
 - Blokk: a liter × egységár terméksor alapján a sérült `Ft/)`, `Ft/?` és hasonló OCR-egységjelek is kezelhetők; az eltérő árak nem kerülnek automatikusan kiválasztásra. A felismert összeg ellenőrzése és a számított összeg külön jelzése megmarad.

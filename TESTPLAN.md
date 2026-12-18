@@ -1,3 +1,41 @@
+# CarExpense Tracker v3.2.6 BÉTA – ellenőrzési terv
+
+## Frissítés és megjelenés
+
+1. Tesztadatokkal indítsd a 3.2.5 kiadást. Válassz világos témát, készíts JSON-mentést, majd frissíts azonos webcímen a teljes csomaggal. Ellenőrizd a verziót, a rekordokat és a színséma megtartását. Üres böngészőprofilban a sötét téma induljon.
+2. Új profilban az Áttekintésről adj hozzá egy 95-ös üzemanyagtípust és egy autót. Ellenőrizd az automatikus járműválasztást és az üres fogyasztási kártyát. Próbáld ki a saját járműfotót és az illusztrációt is.
+3. iPhone-on ellenőrizd a három alsó menüpontot, a jobb és bal oldali menünyitást, a nagyméretű betűket és a biztonsági sávot a képernyő alján. iPaden és asztali böngészőben az oldalsávot és a táblázatos naplót is próbáld ki.
+4. A Telitank, az Összevont tankolás és a PDF-jelölőnégyzetek legyenek érintéssel, feliratra kattintással és billentyűzetről is kezelhetők. Csökkentett mozgás mellett a pipa azonnal váltson.
+
+## Tankolás és műszerfal
+
+1. Egy 40 310 km-es előzmény után adj meg 40 933 km-t. A várt távolság +623 km. Módosításkor a rekord saját korábbi értéke maradjon ki az előzményekből. Egy korábbi napnál kisebb óraállásra jelenjen meg figyelmeztetés.
+2. Próbáld ki a blokkfotót és az Élő szöveg beillesztését. A Shell-minta 2026. 11. 28-án 43 l × 573 Ft/l, összesen 24 639 Ft. A kézzel megadott óraállás maradjon változatlan. Az összeg legyen kézzel felülírható. A Kép eldobása hagyja meg az átvett mezőket.
+3. Mentsd el, majd nyisd meg újra a naplót. A legújabb bejegyzés legyen az első. Ellenőrizd a szerkesztést, a Mégse gombot, a keresőt, a dátumszűrést, a szűrők törlését és a JSON-mentést.
+4. A fogyasztási grafikonon válts 3, 6 és 12 szakasz között. Egyetlen pont és azonos fogyasztások esetén is legyen érvényes az ábra. Autóváltáskor az előző jármű adatai tűnjenek el. Ha a kiválasztott év hiányzik, álljon vissza a Minden év nézet.
+5. Egyszeri online betöltés és PWA-frissítés után internet nélkül indítsd újra az alkalmazást, rögzíts kézzel egy tankolást, majd töltsd újra. Az új rekordnak, a grafikonnak, az ikonoknak és a helyi betűtípusoknak elérhetőnek kell lenniük.
+6. Az élő Google Drive-kapcsolatot külön tesztfiókkal ellenőrizd. Az automatikus szinkron alapértelmezetten kikapcsolt állapotú.
+
+---
+
+## A korábbi kiadások ellenőrzési tervei
+
+
+# CarExpense Tracker v3.2.5 BÉTA – ellenőrzési terv
+
+1. Frissítés előtt készíts JSON-mentést. Telepítsd az új kiadást a megszokott helyre. Ellenőrizd a Névjegyet, a korábbi járműveket, a tankolásokat és az óraállásokat.
+2. Nyiss új tankolást. A kilométeróra mező kötelező, kézi és egész számot vár. Próbálj 40933 és 123456 értéket külön-külön. A mező üresen ne engedjen menteni. Ne legyen órafotó, kijelölés vagy km-javaslat.
+3. A Blokk beolvasása gombbal iPhone-on próbáld ki a kamerát, a fotótárat és a fájlválasztót. A választó megszakítása ne törölje a már begépelt adatokat. Az első felismerést internetkapcsolattal próbáld.
+4. A Shell-minta várt adatai 2026. 11. 28., 43 liter, 573 Ft/liter, 24 639 Ft, 95-ös benzin. Ellenőrizd külön a beillesztést és a fotós felismerést. A szövegbe írt „ODO 123456 km” se módosíthassa a megadott 40933 értéket.
+5. Ellenőrizd az újraolvasást, az eldobást, a Mégse gombot és a lapváltást futó felismerés közben. A félbehagyott felismerés eredménye ne módosítsa az új űrlapot. Az alkalmazás kézi adatbevitellel internet nélkül is használható legyen.
+6. Mentés, újranyitás, szerkesztés és JSON-export után a kilométeróra legyen meg, a blokkfotó és a nyers szöveg maradjon ki. Az éles adatok módosítása nélkül, tesztjárművel ellenőrizd a szokásos szinkront.
+
+---
+
+## Korábbi verziók archívuma
+
+Az alábbi leírások a korábbi kiadásokra vonatkoznak. A kilométeróra fotós felismerése a 3.2.5 verzióból kikerült.
+
 # v3.2.4 BÉTA – Receipt & ODO Refinement
 
 1. JSON-mentés, feltöltés (.github változatlan), zöld GitHub Actions, v3.2.4 BÉTA verzió.

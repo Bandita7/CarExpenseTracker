@@ -1,13 +1,31 @@
-const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+'use strict';
+const test=require('node:test'),assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const read=f=>fs.readFileSync(path.join(__dirname,'..',f),'utf8');const h=read('index.html'),o=read('ocr-engine.js');
-test('single unrestricted image picker for both photo types',()=>{assert.doesNotMatch(h,/id="camera-photo-input"/);assert.match(h,/pick\('receipt',gallery\)/);assert.match(h,/pick\('odo',gallery\)/);assert.match(h,/id="camera-gallery-input" type="file" accept="image\/\*" hidden/);assert.match(h,/gallery.onchange=\(\)=>selected\(gallery\)/)});
-test('photo selection invokes OCR and stale results are blocked',()=>{assert.match(h,/void recognize\(\)/);assert.match(h,/generation===job&&cameraTempUrl===url/);assert.match(h,/if\(!active\(\)\)return;box.value=text/)});
-test('pinned worker, language and local recognition',()=>{assert.match(o,/tesseract.js@6\.0\.1/);assert.match(o,/hun\+eng/);assert.match(o,/worker.recognize\(canvas\)/);assert.match(o,/worker.terminate/);assert.match(read('sw.js'),/ocr-engine\.js/)});
-test('ODO region is cropped before enlargement; single line recognition and two-tap selection',async()=>{
- const m=await import('data:text/javascript;base64,'+Buffer.from(o).toString('base64'));
- assert.deepEqual(m.cropBounds(1536,1152,m.DEFAULT_ODO_REGION),{x:998,y:726,w:230,h:92});
- assert.deepEqual(m.cropBounds(100,100,{x:.9,y:.95,w:.5,h:.5}),{x:90,y:95,w:10,h:5});
- assert.equal(m.strongOdoText('40933km\n'),true);assert.equal(m.strongOdoText('526km'),false);assert.equal(m.strongOdoText('219.7km'),false);assert.equal(m.strongOdoText('40933km\n40133km'),false);
- assert.match(o,/gray>=205\?0:255/);assert.match(o,/mode==='odo'\?'7':'6'/);assert.match(h,/preview.onclick=e=>/);assert.match(h,/selectedRegion=region/);assert.match(h,/msg\},selectedRegion\)|textContent=msg\},selectedRegion\)/);
+test('one unrestricted image picker for receipts',()=>{
+ const ui=h.slice(h.indexOf('function cameraAttachAssistant('),h.indexOf('function edit(id){'));
+ assert.equal((ui.match(/type="file"/g)||[]).length,1);
+ assert.match(ui,/id="camera-gallery-input" type="file" accept="image\/\*" hidden/);
+ assert.doesNotMatch(ui,/capture=|odometer|[Kk]m-óra/);
+ assert.doesNotMatch(h,/camera-odo|camera-apply-odo|camera-crop|cameraFindOdometer|Km-óra beolvasása/);
 });
-test('ODO selection marks first point, previews crop, and automatically rescans',()=>{assert.match(h,/cropBox\.classList\.add\('point'\)/);assert.match(h,/cropCanvas\.getContext\('2d'\)\.drawImage\(preview/);assert.match(h,/Kijelölés kész\. A felismerés automatikusan újraindul\.';void recognize\(\)/);assert.match(h,/busyButtons\.forEach\(b=>b\.disabled=v\)/);assert.match(h,/mode=pendingMode;cameraForgetPhoto\(\)/)});
+test('no dashboard region, crop, digit-only whitelist or separate recognition mode remains',()=>{
+ assert.doesNotMatch(o,/odometer|odo|cropBounds|char_whitelist|region|selectedRegion/i);
+});
+test('versioned module in service worker matches the lazy import, worker and language are pinned',()=>{
+ const url=h.match(/import\('(\.\/ocr-engine\.js\?v=[\d.]+)'\)/)[1];
+ assert.ok(read('sw.js').includes("'"+url+"'"));assert.match(o,/tesseract.js@6\.0\.1/);assert.match(o,/hun\+eng/);
+});
+for(const fail of [false,true])test('full receipt with mocked Tesseract cleans up after '+(fail?'error':'success'),async()=>{
+ let stops=0,config,draw,seen;
+ const canvas={getContext:()=>({fillRect(){},drawImage:(img,...a)=>draw=a,getImageData:()=>({data:new Uint8ClampedArray([160,160,160,255])}),putImageData(){}})};
+ const worker={setParameters:async p=>config=p,terminate:async()=>{stops++},recognize:async c=>{seen=[c.width,c.height];if(fail)throw Error('read error');return {data:{text:'43 L * 573 Ft/L'}}}};
+ const ctx=vm.createContext({setTimeout,clearTimeout,document:{createElement:()=>canvas},
+  Image:class{set src(url){this.naturalWidth=1500;this.naturalHeight=3000;this.onload()}},
+  Tesseract:{createWorker:async(lang)=>{assert.equal(lang,'hun+eng');return worker}}
+ });
+ vm.runInContext(o.replace('export async function','async function'),ctx);
+ if(fail)await assert.rejects(ctx.recognizePhoto('blob:mock'),/read error/);
+ else assert.equal(await ctx.recognizePhoto('blob:mock'),'43 L * 573 Ft/L');
+ assert.deepEqual(draw,[0,0,1500,3000,0,0,1100,2200]);assert.deepEqual(seen,[1100,2200]);
+ assert.deepEqual({...config},{tessedit_pageseg_mode:'6'});assert.equal(stops,1);assert.equal(canvas.width+canvas.height,0);
+});
