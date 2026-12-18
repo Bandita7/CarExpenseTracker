@@ -76,7 +76,7 @@ test('A felület helyi fájlokra épül, az adatkezelés az eredeti alkalmazásb
  const paths=vm.runInNewContext(sw.match(/const ASSETS=(\[.*?\]);/)[1]);
  for(const x of paths){assert(x.startsWith('./'));assert(fs.existsSync(path.join(root,x.split('?')[0])),x)}
  for(const asset of fs.readdirSync(path.join(root,'ui')).filter(fn=>!fn.endsWith('.txt'))){
-  const suffix=/\.(js|css)$/.test(asset)?'?v=3.2.6':'';
+  const suffix=/\.(js|css)$/.test(asset)?'?v=3.2.7':'';
   assert(paths.includes('./ui/'+asset+suffix),asset);
   if(suffix)assert(html.includes('./ui/'+asset+suffix));
  }

@@ -1,3 +1,16 @@
+# CarExpense Tracker v3.2.7 BÉTA – ellenőrzési terv
+
+1. A 3.2.6 verzióval ments el egy JPEG-fotós és egy kép nélküli járművet. Készíts JSON-mentést. Azonos webcímen frissíts a teljes 3.2.7 kiadásra. A korábbi fotó, a helyettesítő rajz és a rekordok maradjanak meg.
+2. Az első autó szerkesztésénél válassz átlátszó PNG-t széles üres margóval, fehér részletekkel és félig átlátszó árnyékkal. A zöld háttér az előnézetben látszódjon. Az üres margó tűnjön el, a fehér részek és az árnyék maradjanak meg. A Mégse hagyja érintetlenül a korábbi képet.
+3. Mentsd a PNG-t. Ellenőrizd az Áttekintés, a Tankolás, a járműadatlap és az előéleti jelentés nézetét. Az autóhoz tartozó feliratok és az óraállás maradjanak olvashatók. Próbálj hosszú járműnevet, álló fotót, telefonos, táblagépes és széles elrendezést is.
+4. Tölts fel nagyméretű átlátszó képet. A mentett fájl legyen legfeljebb 95 000 bájt, átlátszó háttérrel. A teljesen átlátszó vagy hibás kép kiválasztása esetén jelenjen meg üzenet, és az előző fotó maradjon meg.
+5. Újratöltés és offline indítás után ellenőrizd, hogy a fotó megmarad. Próbáld ki az exportot és az importot tesztadatokkal. Eszközök közti szinkron előtt mindenhol frissíts.
+6. A projekt gyökerében futtasd a `node --test tests/*.test.cjs` és a `node scripts/release-check.cjs` parancsokat.
+
+---
+
+## Korábbi ellenőrzési tervek
+
 # CarExpense Tracker v3.2.6 BÉTA – ellenőrzési terv
 
 ## Frissítés és megjelenés

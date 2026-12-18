@@ -1,4 +1,4 @@
-/* CarExpense Tracker 3.2.6. A felület a meglévő adatkezelőt és az eredeti űrlapmezőket használja. */
+/* CarExpense Tracker 3.2.7. A felület a meglévő adatkezelőt és az eredeti űrlapmezőket használja. */
 const Cockpit=(()=>{
  'use strict';
  const icons={
@@ -123,7 +123,7 @@ const Cockpit=(()=>{
   return `<article class="b-hero${pic?' has-pic':''}">
    <div class="b-car-label"><div><span class="b-eyebrow">Jármű</span><h3>${esc(car.name)}</h3>${info?'<p>'+esc(info)+'</p>':''}</div>
    <div class="b-latest"><b>${actual>0?km(actual):'—'}</b><span>Utolsó óraállás</span></div></div>
-   ${pic?vehiclePhotoHtml(car,'b-userphoto'):'<img class="b-estate" src="./ui/estate.svg" alt="" width="480" height="156">'}</article>`;
+   ${pic?'<div class="b-photo-space">'+vehiclePhotoHtml(car,'b-userphoto')+'</div>':'<img class="b-estate" src="./ui/estate.svg" alt="" width="480" height="156">'}</article>`;
  }
  // Ugyanazok az értékelhető szakaszok, mint a részletes fogyasztási kimutatásban.
  function sampleWindow(points,size){

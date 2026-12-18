@@ -1,3 +1,21 @@
+# CarExpense Tracker v3.2.7 BÉTA
+
+## A járműkép javítása
+
+1. A korábbi kiadásban készíts JSON-mentést a **Beállítások → Adatkezelés** alatt. Másold a teljes új csomagot a régi helyére az `ui/` mappával együtt. Ugyanazon a webcímen, a megszokott böngészőből vagy telepített alkalmazásból nyisd meg a programot. Ha felajánlja a frissítést, aktiváld. Ellenőrizd a v3.2.7 BÉTA verziót a Névjegyben.
+2. Ha a régi képed mögött fehér téglalap látszik, válaszd a **Beállítások → Járművek → Szerkesztés** lehetőséget az adott autónál. A jármű borítóképénél válaszd ki újra az eredeti, átlátszó PNG-t. A 3.2.6 és korábbi verziók a hátteret már beleírták a mentett JPEG-be. A frissítés a korábbi képeket változatlanul hagyja.
+3. Ellenőrizd az előnézetet. Ha a zöld minta látható az autó körül, nyomd meg a **Mentés** gombot. Ha az eredeti fájlban is fehér a háttér, az alkalmazás azt is megtartja a fehér karosszéria védelmében.
+
+Az Áttekintés és a Tankolás kártyáján az autó saját helyet kap a cím és az óraállás alatt. A kép a lehető legnagyobb méretben, keret nélkül, eredeti oldalaránnyal látható. A megjelenítés követi a feliratok tördelését.
+
+A képfeldolgozás a készüléken történik. A program az újonnan kiválasztott átlátszó képeknél csak a teljesen átlátszó külső margót vágja le. Az átlátszó képet PNG vagy átlátszóságot támogató WebP formátumban tárolja. Ha nincs WebP-kódoló, szükség esetén kisebb PNG készül. Az átlátszatlan fotókhoz JPEG-et használ. A méretkorlát továbbra is 95 000 bájt járművenként. A mentett járműkép a JSON-mentésben és a Drive-szinkronban is szerepel.
+
+Az adatséma és a blokkfelismerő változatlan. Az új képek megjelenítéséhez minden eszközön frissítsd az alkalmazást.
+
+---
+
+## Korábbi verziók
+
 # CarExpense Tracker v3.2.6 BÉTA
 
 ## Frissítés a 3.2.5 verzióról
