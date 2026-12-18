@@ -1,4 +1,4 @@
-/* CarExpense Tracker 3.2.7. A felület a meglévő adatkezelőt és az eredeti űrlapmezőket használja. */
+/* CarExpense Tracker 3.3.0. A felület a meglévő adatkezelőt és az eredeti űrlapmezőket használja. */
 const Cockpit=(()=>{
  'use strict';
  const icons={
@@ -38,7 +38,7 @@ const Cockpit=(()=>{
   theme:'<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>',
   file:'<path d="M5 3h10l4 4v14H5zM14 3v5h5m-10 4h6m-6 4h4"/>'
  };
- const navIcons={dashboard:'grid',fuel:'book',services:'wrench',maintenance:'shield',expenses:'wallet',cycles:'tyre',report:'file',help:'help',appearance:'theme',settings:'shield',vehicles:'car',tyres:'tyre',fuelTypes:'drop',overrides:'wrench',deadlines:'calendar',master:'book'};
+ const navIcons={dashboard:'grid',statistics:'bars',fuel:'book',services:'wrench',maintenance:'shield',expenses:'wallet',cycles:'tyre',report:'file',help:'help',appearance:'theme',settings:'shield',vehicles:'car',tyres:'tyre',fuelTypes:'drop',overrides:'wrench',deadlines:'calendar',master:'book'};
  const icon=key=>`<svg class="b-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${icons[key]||icons.grid}</svg>`;
  const checkSvg='<svg class="rpa-checkbox-icon" viewBox="0 0 64 64" aria-hidden="true" focusable="false"><path class="rpa-checkbox-path" pathLength="575.0541381835938" d="M 0 16 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 16 L 32 48 L 64 16 V 8 A 8 8 90 0 0 56 0 H 8 A 8 8 90 0 0 0 8 V 56 A 8 8 90 0 0 8 64 H 56 A 8 8 90 0 0 64 56 V 16"/><path class="rpa-checkbox-mixed" d="M16 32H48"/></svg>';
  function checks(root){
@@ -199,7 +199,10 @@ const Cockpit=(()=>{
    const span=document.createElement('span');span.innerHTML=icon(symbol);span.append(el.firstChild);el.prepend(span);
    if(i===4){span.lastChild.textContent='Átlagfogyasztás (összes év)';span.title='Az összes értékelhető tankolási szakasz alapján'}
   });
-  root.replaceChildren(head,stats,more,reminders,detail);bindTrend();
+  const link=document.createElement('div');link.className='a-dash-link';
+  link.innerHTML='<div><h3>Futásteljesítmény és költségek</h3><p>Havi és éves futás, költségváltozás, időszaki riport.</p></div><button type="button">'+icon('bars')+'Statisztikák</button>';
+  link.querySelector('button').onclick=()=>TripStats.openFromDashboard();
+  root.replaceChildren(head,stats,link,more,reminders,detail);bindTrend();
  }
  function journal(){
   if(tab!=='fuel')return;

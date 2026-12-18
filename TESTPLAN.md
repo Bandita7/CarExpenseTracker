@@ -1,3 +1,64 @@
+# CarExpense Tracker v3.3.0 BÉTA – ellenőrzési terv
+
+A közös v3.2/v3.3 kiadást nagyobb készülékes tesztkörben ellenőrizd. Az alábbi tesztadatokhoz lehetőleg külön böngészőprofilt vagy külön teszttelepítést használj. A tényleges adatállományról előtte készíts JSON-mentést.
+
+## 1. Frissítés, adatbiztonság és offline
+
+- [ ] Készíts mentést a 3.2.7-ben, jegyezd fel járműveid és rekordjaid számát, néhány összeget és az utolsó rögzített óraállást. A teljes új ZIP-et azonos webcímre telepítsd. Aktiváld a frissítést, ellenőrizd a 3.3.0 verziót; a korábbi adatok, fotók, témaválasztás és menübeállítás maradjanak meg.
+- [ ] iPhone 15 Pro telepített PWA, Safari, iPad, Windows/Firefox: minden régi és új nézet megnyílik, olvasható, a dátummezők és a pipák nem lógnak ki. Kompakt és nagy betűmérettel, világos és sötét témában is.
+- [ ] Online megnyitás után offline indítás. Statisztikák, dátumválasztás, mentett szűrés, PDF-fájl, manuális tankolás, újratöltés és adatmegőrzés.
+- [ ] Meglévő JSON-mentés importja külön tesztprofilban. A régi és új nézetek ugyanazon rekordokat és összegeket mutatják. A statisztikák, sablonok és PDF-export nem változtatják a rekordokat és szinkronrevíziókat.
+- [ ] Drive-szinkron csak az összes eszköz frissítése után. Egy eszközön mentés, másikon letöltés, utána fordítva; tesztadatokkal, egymás után. A v3.4 párhuzamos szinkron nem változott.
+
+## 2. Futásteljesítmény ellenőrzése
+
+- [ ] Válassz külön tesztautót. Ezután rögzíts 2026.01.26-on 10 000 km-t és 2026.02.05-én 10 100 km-t. Csak ez a két állás legyen az adott autóhoz. Január 50 km, február 50 km, mindkét havi érték becslés, 5-5 nap lefedettség. 01.27–02.05 időszakra pontosan 100 km, márciusra nincs mérésből számolható érték.
+- [ ] Ugyanazon óraállás és dátum szervizben is: ne legyen duplázás. Azonos napi eltérő növekvő állások különbsége hozzáadódik az adott naphoz.
+- [ ] Havi/éves váltás, az összesített érték és csoportok. Évváltásnál és szökőévnél, valamint egyetlen óraállásnál is ellenőrzés. Vásárlás óta érték és évesített mutató (legalább 30 határolt nap kell).
+- [ ] Korábbinál kisebb óraállás bevitele tesztadatokkal. Jelenjen meg figyelmeztetés, az érintett időszakhoz ne legyen számolt út. Előzmények alatt jelenjen meg az ellentmondás. Ellenőrizd a hibás és jövőbeli adatokat is.
+- [ ] A grafikon pontjain a dátum/érték tooltip érintéssel, egérrel és billentyűzettel olvasható. A havi diagram a legutóbbi 24 csoportot mutatja, a részletes táblázat teljes.
+- [ ] Üres, fordított vagy jövőbeli egyéni tartománynál figyelmeztetés; másik autóra váltáskor ne keveredjenek a rekordok.
+
+## 3. Ár- és fogyasztási hatás, ellenőrző minta
+
+Egy másik, üres tesztautóval, minden tankolás telitank:
+
+| Dátum | Km | Liter | Ft/l | Összeg Ft |
+|---|---:|---:|---:|---:|
+| 2026.01.01 | 10 000 | 20 | 500 | 10 000 |
+| 2026.01.15 | 10 200 | 20 | 500 | 10 000 |
+| 2026.01.31 | 10 400 | 20 | 500 | 10 000 |
+| 2026.02.14 | 10 600 | 16 | 600 | 9 600 |
+| 2026.02.28 | 10 800 | 16 | 600 | 9 600 |
+
+- [ ] Válassz 2026.02.01–2026.02.28 időszakot. A megelőző azonos hosszú időszak 2026.01.04–01.31. Mindkét időszak értékelhető útja 400 km, 2-2 szakasz. Az előző átlagár 500 Ft/L, fogyasztás 10 L/100 km, költség 5 000 Ft/100 km. Az új értékek 600 Ft/L, 8 L/100 km, 4 800 Ft/100 km. Az árhatás +900, a fogyasztási hatás −1 100, a változás −200 Ft/100 km.
+- [ ] Hiányzó korábbi szakasz vagy ellentmondó óraállás esetén nincs hamis összehasonlítás. A metódus korlátainak szövege a kinyitható részben megtalálható.
+
+## 4. Időszaki költségriport és PDF
+
+- [ ] A 3. pont tesztjárművéhez rögzíts februárra 15 000 Ft saját fizetett szervizt és 3 000 Ft saját egyéb kiadást. Más által fizetett 1 000 Ft szerviz és egy gyári alapérték ne növelje az összeget.
+- [ ] Februári költség összes kategóriával 37 200 Ft; csak szerviz kijelölésével 15 000 Ft. Mind kijelölése, kijelölés törlése, azonos nevű kategória eltérő típus alatt. Üres kijelölésnél a PDF gomb letiltott.
+- [ ] PDF tételes lista nélkül és azzal. Havi és kategóriaösszegek, dátumhatárok és megfelelő járműnév. Többoldalas riport sok tétellel; olvasható, ismételt táblázatfejlécek.
+- [ ] PC letöltés, iPhone/iPad fájlmentés vagy megosztás, megszakítás után visszatérés. A PDF-generálás nem módosít adatot.
+
+## 5. PDF autóelőélet
+
+- [ ] Januári és februári szerviz, tankolás, kiadás, gumiciklus. Februári intervallumban csak a dátumhoz tartozó események és a februárt érintő ciklusok. Gumigarnitúrák teljes jegyzéke. Egyoldalú dátumszűrés és „Összes időszak”.
+- [ ] Eladáshoz / megosztáshoz sablon: ne legyen saját járműnév, kép, rendszám, VIN, összeg vagy megjegyzés. A szabad szöveges mezőket kézzel ellenőrizd. Előnézet és tényleges PDF egyezzen.
+- [ ] Teljes saját előélet, alapbeállítás, egyéni pipák. Hibás dátumtartományban PDF-gomb letiltva. Másik autóra váltás és a dátumok ellenőrzése.
+
+## 6. Mentett szűrés és regresszió
+
+- [ ] Szervizlistában kereső, dátum és kategória beállítása, névvel mentés; töröld az aktuális szűrőket, töltsd vissza a profilt. A megfelelő sorok maradjanak.
+- [ ] Újratöltés után is töltsd be. Másik autó vagy lista profilja ne jelenjen meg. Névütközés, törlés, és új szűrő elmentése; állományexport és szinkron ne vigye át ezeket a profilokat.
+- [ ] Korábbi gyors és részletes tankolás, blokk kiválasztása, OCR és jóváhagyás, kézi km-bevitel. A kamerás kilométeróra-bevitel továbbra sem része az alkalmazásnak. Valódi, különböző kúthálózatok blokkjait továbbra is érdemes tesztelni.
+- [ ] Áttekintés járműképpel, PNG átlátszóság, határidők, szervizfigyelő, gumiadatok, napló, import, export és offline mentés. Eddigi folyamatok változatlanok.
+- [ ] Automatikus ellenőrzés: `node --test tests/*.test.cjs` és `node scripts/release-check.cjs`.
+
+---
+
+## Korábbi ellenőrzési tervek
+
 # CarExpense Tracker v3.2.7 BÉTA – ellenőrzési terv
 
 1. A 3.2.6 verzióval ments el egy JPEG-fotós és egy kép nélküli járművet. Készíts JSON-mentést. Azonos webcímen frissíts a teljes 3.2.7 kiadásra. A korábbi fotó, a helyettesítő rajz és a rekordok maradjanak meg.

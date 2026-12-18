@@ -1,3 +1,57 @@
+# CarExpense Tracker v3.3.0 BÉTA
+
+A v3.2 hátralévő és a v3.3 tervezett funkcióinak közös kiadása, a v3.2.7 kipróbált sötétzöld felületére építve.
+
+## Frissítés v3.2.7-ről
+
+1. Minden eszközön készíts friss JSON-biztonsági mentést a **Beállítások → Adatkezelés** alatt. Ha van függő szinkron, az adatok ellenőrzése után fejezd be a jelenlegi kiadásban.
+2. A ZIP teljes tartalmával frissítsd a GitHub Pages projektedet, a meglévő mappaszerkezet megtartásával, az új `ui/analytics.js` és `ui/analytics.css` fájlokkal együtt. A `.github` munkafolyamat változatlan. A program ugyanazon a webcímen maradjon.
+3. A szokásos böngészőből vagy telepített PWA-ból, internetkapcsolattal nyisd meg a programot. Ha felajánlja a frissítést, aktiváld. A Névjegyben **v3.3.0 BÉTA** legyen látható. Ellenőrizd a meglévő rekordokat, autókat és fotókat. Ne ürítsd a böngésző adattárolóját.
+4. Frissíts minden eszközön, mielőtt ismét több készüléken használod a szinkront. Ez a kiadás nem módosítja a Google Drive-szinkronmotort, a JSON-adatsémát és a meglévő adatállományt.
+
+## Új Statisztikák menü
+
+Az Áttekintésről és az oldalsó menüből elérhető. Mindig a kiválasztott járművet vizsgálja.
+
+- Időszakok: utolsó 365 vagy 90 nap, idei év, előző év, vásárlás óta (ha van dátum), összes adat, egyéni dátumhatárok. Az egyéni időszak mindkét határnapja beleszámít.
+- Futásteljesítmény, havi/éves oszlopdiagram, tényleges rögzített óraállások időarányos grafikonja, részletek, vásárlás óta megtett út és évesített becslés. Az óraállások a vásárlási adatból, tankolásból, szervizből, egyéb kiadásból vagy gumiciklusból származnak. A duplikált azonos napi azonos állás nem számolható el kétszer. A gyári szerviz-alapérték nem mérés.
+- A különböző napok óraállásai közötti utat az előző mérés utáni naptól a következő mérés napjáig egyenletesen osztjuk el. Ha egy szakasz két időszakra esik, a bontás **becslés**, a méréssel nem határolt napokra nincs extrapoláció. Lefedettségből látszik, mennyi napot fednek le a mérések. A legalább 30 megfigyelt nap alapján évesített futás tájékoztató becslés. Az azonos napra eső több mérés különbsége az adott naphoz tartozik, lefedett napot nem ad hozzá. Csökkenő óraállás, hibás és jövőbeli mérés jelzése; ellentmondásos időszakra nincs megtett út érték.
+- Az üzemanyagköltség változását az azonos hosszúságú közvetlenül korábbi időszakhoz viszonyítjuk. A lezáró tankolás dátuma rendeli a szakaszt időszakhoz. Az effektív ár összes kifizetett Ft/összes liter, az átlagos szakaszfogyasztás 100×összes liter/összes km, azonos érvényes szakaszokból. Az árhatás az árváltozás és a két fogyasztás középértékének szorzata. A fogyasztási hatás a fogyasztás változásának és a két ár középértékének szorzata. Együttesen (kerekítési eltéréssel) a Ft/100 km változását adják, nem az összes kiadás változását. Részleges/összevont tankolások, üzemanyag-keverék és hiányzó adatok torzíthatják a tájékoztató eredményt. Hiányos minta vagy érintett csökkenő óraállás esetén nincs összehasonlítás.
+- Időszaki költségriport saját üzemanyag-, szerviz- és egyéb kiadásokból. Költségkategóriák egyenként kijelölhetők animált pipával. A program a tényleges rögzített összeggel számol, mellőzi a más fizette tételeket és a gyári alapértékeket. Kategória- és havi bontás, opcionális tételes lista a PDF-ben. A PDF helyben generálódik. A mobilos megosztás a készülék támogatásától függ.
+
+## PDF autóelőélet
+
+Dátumtól/dátumig megadható, akár egyoldalúan is. Üres határnapok esetén nincs dátumszűrés. A gumigarnitúrák dátum nélküli teljes nyilvántartási adatok, a gumiciklusok az időszakot érintő egész ciklusok eredeti határnapokkal.
+
+Sablonok:
+- **Eladáshoz / megosztáshoz**: szervizelőzmény, gumiadatok és gumiciklusok, az alapból elrejtett saját név, járműfotó, rendszám, VIN, költség és megjegyzések nélkül.
+- **Teljes saját előélet**: minden adatcsoport és részlet választható, alapból mind kijelölve.
+- **Alapbeállítás**: a korábban megszokott előéleti jelentés.
+- **Egyéni összeállítás**: a pipákkal bármelyik sablon módosítható.
+
+Megosztás előtt ellenőrizd az előnézetet és a szabad szöveges megnevezéseket is. A rendszám vagy név szerepelhet például egy szerviz megnevezésében, a jármű típusmezőjében vagy a gumigarnitúra nevében. A sablon nem automatikus anonimizáló.
+
+## Mentett szűrések
+
+A rekordlistáknál a **Mentett szűrések** részben névvel elmenthetők, betölthetők, törölhetők a keresési kifejezések, a pontos dátumhatárok és a rendelkezésre álló kategóriaszűrő. A profilok listánként és járművenként különülnek el (közös törzslistáknál jármű nélkül). Maximum 120 profil menthető. A dátumok nem csúszó időablakok. A mentés csak az adott böngésző helyi `localStorage`-tárában történik, a `carListFilterPresets_v330` kulcs alatt. Nem kerül át a JSON-mentésbe és a Google Drive-ba.
+
+## Változatlan funkciók és ismert korlátok
+
+A v3.2.7 felület, átlátszó járműképek, gyors tankolás, manuális kilométeróra-bevitel, blokkfotós OCR, mentés/visszaállítás és az eddigi szinkronfolyamat megmaradtak. A tényleges fogyasztás és futástáv mindig a rendelkezésre álló rekordoktól függ. A statisztikák nem írják vissza a becsült értékeket az adatállományba. A több eszköz pontosan egyidejű, különálló Drive-feltöltéseinek tranzakcióbiztonsága továbbra sem garantált (v3.4 téma).
+
+## Tesztelés
+
+A részletes készülékes tesztlista a TESTPLAN.md elején található. A csomaghoz tartozik a teljes korábbi automatikus tesztkészlet, valamint az új `analytics-v330.test.cjs`. Helyi tesztparancsok a gyökérben:
+
+```sh
+node --test tests/*.test.cjs
+node scripts/release-check.cjs
+```
+
+---
+
+## Korábbi verziók
+
 # CarExpense Tracker v3.2.7 BÉTA
 
 ## A járműkép javítása
