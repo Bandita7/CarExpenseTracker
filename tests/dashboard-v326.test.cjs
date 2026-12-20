@@ -76,7 +76,7 @@ test('A felület helyi fájlokra épül, az adatkezelés az eredeti alkalmazásb
  const paths=vm.runInNewContext(sw.match(/const ASSETS=(\[.*?\]);/)[1]);
  for(const x of paths){assert(x.startsWith('./'));assert(fs.existsSync(path.join(root,x.split('?')[0])),x)}
  for(const asset of fs.readdirSync(path.join(root,'ui')).filter(fn=>!fn.endsWith('.txt'))){
-  const suffix=/\.(js|css)$/.test(asset)?'?v=3.3.0':'';
+  const suffix=/\.(js|css)$/.test(asset)?'?v=3.4.0':'';
   assert(paths.includes('./ui/'+asset+suffix),asset);
   if(suffix)assert(html.includes('./ui/'+asset+suffix));
  }
@@ -90,9 +90,8 @@ test('Natív jelölőnégyzet, animáció, csökkentett mozgás és mobilmenü',
  assert.match(html,/id="b-quick" aria-label="Gyorsmenü"/);assert.match(js,/data-quick/);
  assert.match(css,/env\(safe-area-inset-bottom\)/);
 });
-test('A fotóválasztó kizárólag a blokké, a kézi óraállást a felület nem írja felül',()=>{
+test('A kézi óraállás-bevitel megmarad, blokkfelismerés nincs',()=>{
  assert.match(html,/inputmode="numeric" min="0" step="1"/);
- assert.match(js,/const scan=\$\('camera-receipt-gallery'\)/);
- assert.match(js,/Blokkszöveg \/ Élő szöveg/);
- assert.doesNotMatch(js,/camera-(odo|km)|control\('odometer'\)\.value\s*=[^=]/);
+ assert.doesNotMatch(html,/cameraTempUrl|cameraAttachAssistant|ocr-engine\.js/);
+ assert.doesNotMatch(js,/camera-receipt|control\('odometer'\)\.value\s*=[^=]/);
 });

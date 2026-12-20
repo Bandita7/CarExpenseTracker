@@ -1,5 +1,5 @@
-const CACHE='carexpense-v3.3.0';
-const ASSETS=['./','./index.html','./ocr-engine.js?v=3.2.5','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./ui/dashboard.css?v=3.3.0','./ui/dashboard.js?v=3.3.0','./ui/analytics.js?v=3.3.0','./ui/analytics.css?v=3.3.0','./ui/mark.svg','./ui/waves.svg','./ui/estate.svg','./ui/Inter400.woff','./ui/Inter700.woff','./ui/Manrope400.woff','./ui/Manrope700.woff'];
+const CACHE='carexpense-v3.4.0-rc1';
+const ASSETS=['./','./index.html','./manifest.webmanifest','./icons/icon-192.png','./icons/icon-512.png','./ui/dashboard.css?v=3.4.0','./ui/dashboard.js?v=3.4.0','./ui/analytics.js?v=3.4.0','./ui/analytics.css?v=3.4.0','./ui/quality.css?v=3.4.0','./ui/quality.js?v=3.4.0','./ui/mark.svg','./ui/waves.svg','./ui/estate.svg','./ui/Inter400.woff','./ui/Inter700.woff','./ui/Manrope400.woff','./ui/Manrope700.woff'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS)))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('carexpense-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

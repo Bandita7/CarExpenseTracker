@@ -1,0 +1,45 @@
+/* Az adatminőség a meglévő B témára és jelölőnégyzetekre támaszkodik. */
+@media screen{
+ .q-panel .a-section-head{margin-bottom:5px}
+ .q-panel>p{font-size:.87em;margin:4px 0 7px}
+ .q-status{padding:5px 10px;border-radius:20px;font-size:.81em;font-weight:700;line-height:1.35;background:var(--soft);color:var(--mint)}
+ .q-status.q-warn{background:var(--input);color:var(--warn);border:1px solid var(--warn)}
+ .q-status.q-notice{background:var(--input);color:var(--muted)}
+ .q-panel .a-detail{margin:5px 0 0}
+ .q-panel summary{min-height:44px;display:list-item;padding:12px 0}
+ .q-issue{border:1px solid var(--line);border-left:3px solid var(--warn);background:var(--bg);border-radius:13px;margin:9px 0 12px;padding:12px 14px;min-width:0}
+ .q-issue.q-info{border-left-color:var(--muted)}
+ .q-issue h4{margin:0;color:var(--ink);font-size:1.04em}
+ .q-issue p{margin:6px 0 12px;line-height:1.4;overflow-wrap:anywhere}
+ .q-records{display:grid;gap:6px;min-width:0}
+ .q-record{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 12px;background:var(--input);border:1px solid var(--line);border-radius:9px;min-width:0}
+ .q-record div{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}
+ .q-record strong{font-size:.92em;color:var(--ink)}
+ .q-record span{font-size:.85em;color:var(--muted);font-variant-numeric:tabular-nums}
+ .q-record button{min-height:44px;flex-shrink:0;font-size:.84em;background:var(--soft);color:var(--mint);border:0}
+ .q-editor{margin:16px 0 5px;padding:10px 13px;border:1px solid var(--line);border-radius:13px;background:var(--panel);min-width:0}
+ .q-editor summary{cursor:pointer;color:var(--muted);font-size:.9em;font-weight:700;padding:8px 0;min-height:38px;line-height:1.45}
+ .q-editor[open] summary{color:var(--mint)}
+ .q-editor p{margin:4px 0 8px;font-size:.82em;line-height:1.45}
+ .q-checks{display:grid;gap:7px}
+ .q-checks label{min-height:40px;line-height:1.4;overflow-wrap:anywhere}
+ .q-return{font-size:.82em;margin:7px 0}
+ .q-estimate-tag{display:inline-block;color:var(--warn);font-size:.76em;white-space:normal;font-weight:600}
+ .q-cycle-link{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:0 0 12px;color:var(--warn)}
+ #q-issues{scroll-margin-top:12px}
+ #editor.b-transaction .q-editor{margin-top:15px}
+ #editor.b-transaction .q-editor summary{font-size:.85em}
+ #editor.b-transaction .q-editor .q-checks label{display:flex!important;align-items:center;gap:9px}
+ @media(max-width:760px){
+  .q-issue{padding:10px}
+  .q-record{padding:9px;gap:7px}
+  .q-record button{padding:8px 10px}
+  #toolbar #b-filters{grid-column:1/-1;width:100%;margin-left:0;min-height:42px}
+  #editor.b-transaction .actions{margin-top:12px}
+ }
+ @media(max-width:355px){
+  .q-record{align-items:flex-start;flex-direction:column}
+  .q-record button{align-self:flex-end}
+ }
+}
+

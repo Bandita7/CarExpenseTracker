@@ -1,3 +1,32 @@
+# CarExpense Tracker v3.4 RC1 – végső ellenőrzési terv
+
+Frissítés előtt ments minden érintett készülékről JSON-t; ne töröld az alkalmazás adatait. Szándékosan hibás vagy párhuzamosan módosított tesztadatokhoz külön böngészőprofilt, teszttelepítést és elkülönített Drive-t használj, ne az éles előzményeket.
+
+## Első kör – lényeges készülékes ellenőrzések
+
+- [ ] A teljes csomag telepítése a v3.3.0 helyére; online frissítés azonos URL-en, **v3.4 RC1** a Névjegyben. Járművek, fotók, tankolások, szervizek, költségek, gumiciklusok és szűrők megmaradnak.
+- [ ] Tankolás: csak kézi űrlap, 5–6 számjegyű km, 43 L × 573 Ft = 24 639 Ft. Nincs blokkfotó és nincs OCR-beolvasás. Mentés, módosítás, megszakítás. Járműképet továbbra is lehet választani.
+- [ ] A **Statisztikák → Adatminőség** nyissa meg a korábbi csökkenő óraállásokat. Mindkét határrekord megjelölt dátummal, km-rel és Szerkesztés gombbal jelenik meg. Mégse visszavisz, nem ír adatot; módosítás után frissül a lista. Időszakváltásnál az audit nem szűkül, autóváltásnál csak az új autót mutatja.
+- [ ] Külön tesztautó: 2026.01.01 = 10 000 km, 2026.01.11 = 9 900 km. A 100 km-es csökkenés jelzett, az érintett útra ne legyen számolt érték. A második érték megjelölése becsültként ne rejtsen el hibát. Javítsd 10 200-ra: a csökkenés eltűnik, a 200 km becsült; a jelölés mentés, újratöltés és JSON-export után megmarad.
+- [ ] Gumiciklus: régi garnitúra leszerelése 2026.04.01 10 000 km-nél, új felszerelése ugyanezen a napon és km-nél: nincs rés. Módosítsd a következő kezdőt 2026.04.02-re és 10 020 km-re: észrevétel. Átfedő dátum, ugyanazon napi km-átfedés vagy több nyitott ciklus: figyelmeztetés. Javítsd a határokat, ellenőrizd a számított ciklus km-t és felszerelt állapotot. Becsült határok külön jelölhetők.
+- [ ] Statisztika és PDF: ellenőrizd a becsült feliratot, a színezett grafikonpontokat, a riport dátumait, értékeit és a megosztási sablonok adatvédelmét. A csupán megnyitott nézetek ne módosítsák a backup tartalmát.
+- [ ] iPhone 15 Pro Safari és telepített PWA, iPad, PC/Firefox: sötét/világos téma, szűk kijelző, pipák, adatminőségi szerkesztés, görgetés, PDF. Online indítás után offline új tankolás, újratöltés, adatok és statisztika megmaradnak.
+- [ ] Régi JSON import külön tesztprofilban; új JSON export, ismételt import; a becsült jelölők megmaradnak, a visszaállítás után az automata szinkron kikapcsolt állapotban marad.
+
+## Második kör – szinkronbiztonság
+
+A v3.3.0 motorja változatlan, helyben két izolált készülékmodell is ellenőrizte a közös szinkronalapról érkező párhuzamos mentéseket. Éles adatállományt ne használd ütközési teszthez.
+
+- [ ] Frissíts minden készüléket. Mentés után az egyik eszközön rögzíts egy tesztbejegyzést, szinkronizálj, töltsd le a másikon. Fordítva is próbáld; becsült jelölés és járműkép is maradjon meg.
+- [ ] Elkülönített tesztadatok és közös szinkronalap: egyik készüléken kapcsolat nélkül módosíts egy rekordot, a másikon egy másikat. Kézi szinkron mindkét oldalon egymás után: mindkét változás maradjon meg.
+- [ ] Elkülönített teszttel, közös szülőre két független változás párhuzamos feltöltése: vagy sikeres egyesítés, vagy biztonságos leállás és új kézi szinkron. A két rekord maradjon meg. Ismételd meg ugyanazon rekord eltérő szerkesztésével: ne vesszen el egyik változat sem automatikusan, legyen explicit konfliktusfeloldás.
+- [ ] Megszakadt hálózat, lejárt belépés és újracsatlakozás, megszakított feloldás. Nem jelenhet meg téves siker. Automatikus szinkron csak az eddigi feltételekkel, konfliktusnál szüneteltetve.
+- [ ] Eltérő vagy régi mentés helyreállítása kizárólag megerősített backup után. Ne fusson ellenőrizetlen automatikus feltöltés.
+
+## Korábbi regressziós ellenőrzések
+
+Az alábbi korábbi teszttervek a megmaradt funkciókhoz használhatók. A régi verziószámokat, OCR- és blokkfotó-teszteket, illetve az elavult frissítési lépéseket hagyd figyelmen kívül.
+
 # CarExpense Tracker v3.3.0 BÉTA – ellenőrzési terv
 
 A közös v3.2/v3.3 kiadást nagyobb készülékes tesztkörben ellenőrizd. Az alábbi tesztadatokhoz lehetőleg külön böngészőprofilt vagy külön teszttelepítést használj. A tényleges adatállományról előtte készíts JSON-mentést.

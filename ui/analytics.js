@@ -1,4 +1,4 @@
-/* CarExpense Tracker 3.3.0 – számítások a meglévő rekordokból, helyi nézetbeállítások. */
+/* CarExpense Tracker 3.4.0 – számítások a meglévő rekordokból, helyi nézetbeállítások. */
 const TripStats=(()=>{
  'use strict';
  const DAY=86400000;
@@ -21,42 +21,50 @@ const TripStats=(()=>{
   const a=day(start),b=day(end),from=iso(a-(b-a+1));return dateValid(from)?{start:from,end:iso(a-1)}:null;
  }
  function mileage(d,id,limit){
-  const marks=[],bad=[];
+  const marks=[],bad=[],invalid=[];
   const car=lists(d,'vehicles').find(x=>x.id===id);
-  const add=(when,odo,source,required=false)=>{
-   if(!dateValid(when)||!nonneg(odo)||!Number.isInteger(val(odo))){
-    if(required||when&&odo!==''&&odo!=null)bad.push(source+' · '+String(when||'dátum nélkül'));
+  const present=v=>v!==''&&v!=null;
+  const add=(when,odo,source,kind,r,field,flag,required=false)=>{
+   const ref={date:when,odo,source,kind,id:r.id,field,estimated:r[flag]===true};
+   let reason='';
+   if(!dateValid(when))reason=when?'Érvénytelen dátum':'Hiányzó dátum';
+   else if(!nonneg(odo)||!Number.isInteger(val(odo)))reason=present(odo)?'Érvénytelen kilométeróra':'Hiányzó kilométeróra';
+   else if(limit&&when>limit)reason='Jövőbeli mérés';
+   if(reason){
+    if(required||when&&present(odo)||present(odo)){bad.push(source+' · '+String(when||'dátum nélkül'));invalid.push({...ref,reason})}
     return;
    }
-   if(limit&&when>limit){bad.push(source+' · jövőbeli dátum '+when);return}
-   marks.push({date:when,odo:val(odo),source});
+   marks.push({...ref,odo:val(odo)});
   };
-  if(car&&(car.purchaseDate||car.purchaseOdo!==''&&car.purchaseOdo!=null))add(car.purchaseDate,car.purchaseOdo,'Vásárlás');
+  if(car&&(car.purchaseDate||present(car.purchaseOdo)))add(car.purchaseDate,car.purchaseOdo,'Vásárlás','vehicles',car,'purchaseOdo','estimatedPurchase',true);
   for(const [key,source] of [['fuel','Tankolás'],['services','Szerviz'],['expenses','Kiadás']])
-   for(const r of rowsFor(d,key,id))if(!r.baseline&&(key==='fuel'||r.odometer!==''&&r.odometer!=null))add(r.date,r.odometer,source,key==='fuel');
+   for(const r of rowsFor(d,key,id))if(!r.baseline&&(key==='fuel'||key==='services'||present(r.odometer)||r.estimatedOdo===true))add(r.date,r.odometer,source,key,r,'odometer','estimatedOdo',key!=='expenses');
   for(const r of rowsFor(d,'cycles',id)){
-   if(r.mountedDate&&r.mountedOdo!==''&&r.mountedOdo!=null)add(r.mountedDate,r.mountedOdo,'Gumi felszerelése');
-   if(r.removedDate&&r.removedOdo!==''&&r.removedOdo!=null)add(r.removedDate,r.removedOdo,'Gumi leszerelése');
+   if(r.mountedDate||present(r.mountedOdo))add(r.mountedDate,r.mountedOdo,'Gumi felszerelése','cycles',r,'mountedOdo','estimatedMounted',true);
+   if(r.removedDate||present(r.removedOdo))add(r.removedDate,r.removedOdo,'Gumi leszerelése','cycles',r,'removedOdo','estimatedRemoved',true);
   }
   marks.sort((a,b)=>a.date.localeCompare(b.date)||a.odo-b.odo);
-  const days=[],seen=new Set(),points=[];
+  const days=[],seen=new Map(),points=[];
   for(const r of marks){
-   const key=r.date+'|'+r.odo;
-   if(!seen.has(key)){seen.add(key);points.push(r)}
+   const key=r.date+'|'+r.odo,p=seen.get(key);
+   if(p){p.refs.push(r);p.estimated=p.estimated&&r.estimated}
+   else{const point={...r,refs:[r]};seen.set(key,point);points.push(point)}
+  }
+  for(const p of points){
    const last=days.at(-1);
-   if(last?.date===r.date){last.high=Math.max(last.high,r.odo);last.sources.add(r.source)}
-   else days.push({date:r.date,n:day(r.date),low:r.odo,high:r.odo,sources:new Set([r.source])});
+   if(last?.date===p.date){last.high=p.odo;last.highPoint=p;last.sources.add(p.source)}
+   else days.push({date:p.date,n:day(p.date),low:p.odo,high:p.odo,lowPoint:p,highPoint:p,sources:new Set([p.source])});
   }
   const spans=[],conflicts=[];
   days.forEach((v,i)=>{
    const p=days[i-1];
    if(p){
-    if(v.low<p.high)conflicts.push({from:p.date,to:v.date,previous:p.high,current:v.low});
-    else spans.push({first:p.n+1,last:v.n,km:v.low-p.high,days:v.n-p.n,sameDay:false});
+    if(v.low<p.high)conflicts.push({from:p.date,to:v.date,previous:p.high,current:v.low,refs:[...p.highPoint.refs,...v.lowPoint.refs]});
+    else spans.push({first:p.n+1,last:v.n,km:v.low-p.high,days:v.n-p.n,sameDay:false,estimated:p.highPoint.estimated||v.lowPoint.estimated});
    }
-   if(v.high>v.low)spans.push({first:v.n,last:v.n,km:v.high-v.low,days:1,sameDay:true});
+   if(v.high>v.low)spans.push({first:v.n,last:v.n,km:v.high-v.low,days:1,sameDay:true,estimated:v.highPoint.estimated||v.lowPoint.estimated});
   });
-  return {points,days,spans,conflicts,bad};
+  return {points,days,spans,conflicts,bad,invalid,marks};
  }
  // A különböző napokra rögzített értékek különbségét egyenletesen osztjuk el a köztes napokra.
  // Csak mérések által határolt napokra számolunk. A mérés napját követő naptól a következő mérés napjáig.
@@ -70,7 +78,7 @@ const TripStats=(()=>{
    if(overlap<=0)continue;
    km+=s.km*overlap/s.days;
    if(!s.sameDay)length+=overlap; // az egy napon belüli út nem ad újabb teljes lefedett napot
-   if(overlap!==s.days&&s.km>0)estimated=true;
+   if(s.estimated||overlap!==s.days&&s.km>0)estimated=true;
   }
   const same=m.spans.some(s=>s.sameDay&&s.first>=a&&s.first<=b);
   return {km:conflict||(!length&&!same)?null:km,days:length,totalDays,conflict,estimated};
@@ -120,7 +128,7 @@ const TripStats=(()=>{
  function fuelMetrics(d,id,start,end){
   if(!rangeValid(start,end))return null;
   const values=rowsFor(d,'fuel',id).filter(r=>dateValid(r.date)).slice().sort((a,b)=>a.date.localeCompare(b.date)||(val(a.odometer)||0)-(val(b.odometer)||0));
-  let km=0,liters=0,cost=0,count=0,skipped=0,overlap=0;
+  let km=0,liters=0,cost=0,count=0,skipped=0,overlap=0,estimated=0;
   let considered=0;
   for(let i=0;i<values.length;i++){
    const r=values[i],prev=values[i-1];
@@ -131,9 +139,10 @@ const TripStats=(()=>{
     skipped++;continue
    }
    if(start&&prev.date<start)overlap++;
+   if(prev.estimatedOdo===true||r.estimatedOdo===true)estimated++;
    km+=val(r.odometer)-val(prev.odometer);liters+=val(r.liters);cost+=val(r.totalCost);count++;
   }
-  return count?{km,liters,cost,count,skipped,considered,overlap,price:cost/liters,consumption:100*liters/km,rate:100*cost/km}:null;
+  return count?{km,liters,cost,count,skipped,considered,overlap,estimated,price:cost/liters,consumption:100*liters/km,rate:100*cost/km}:null;
  }
  // Szimmetrikus felbontás: az egységár és fogyasztás középértékével számolva a két hatás összege a Ft/100 km változása.
  function compareFuel(old,current){
@@ -196,7 +205,7 @@ const TripStats=(()=>{
  const fmtFt=v=>v==null?'—':money(v,0)+' Ft';
  const fmtSigned=v=>(v>0?'+':v<0?'−':'')+money(Math.abs(v),0)+' Ft';
  const periodText=(a,b)=>date(a)+' – '+date(b);
- const statusDist=r=>r.km===null?(r.conflict?'Óraállás-ellentmondás':'Nincs elég mérés'):((r.estimated?'Becsült eloszlás':'Mért határok között')+(r.days<r.totalDays?' · részleges':''));
+ const statusDist=r=>r.km===null?(r.conflict?'Óraállás-ellentmondás':'Nincs elég mérés'):((r.estimated?'Becsült érték / eloszlás':'Mért határok között')+(r.days<r.totalDays?' · részleges':''));
  function bounds(d,id,today){
   const car=lists(d,'vehicles').find(x=>x.id===id);
   const m=mileage(d,id,today);
@@ -232,8 +241,8 @@ const TripStats=(()=>{
   for(const [i,v] of items.entries()){
    if(Number.isFinite(v.value)){
     const tip=esc(v.tip||v.label+' · '+fmtKm(v.value)),xx=px(i),yy=y(v.value);
-    svg+=bar?`<rect class="chart-point" tabindex="0" aria-label="${tip}" data-tip="${tip}" x="${xx-Math.min(16,inner/items.length*.35)}" y="${yy}" width="${Math.min(32,inner/items.length*.7)}" height="${Math.max(.5,h-B-yy)}" rx="3" fill="var(--mint)"><title>${tip}</title></rect>`:
-    `<circle class="chart-point" tabindex="0" aria-label="${tip}" data-tip="${tip}" cx="${xx}" cy="${yy}" r="15" fill="transparent"><title>${tip}</title></circle><circle cx="${xx}" cy="${yy}" r="5" fill="var(--panel)" stroke="var(--mint)" stroke-width="2.5" pointer-events="none"/>`;
+    svg+=bar?`<rect class="chart-point" tabindex="0" aria-label="${tip}" data-tip="${tip}" x="${xx-Math.min(16,inner/items.length*.35)}" y="${yy}" width="${Math.min(32,inner/items.length*.7)}" height="${Math.max(.5,h-B-yy)}" rx="3" fill="${v.estimated?'var(--warn)':'var(--mint)'}"><title>${tip}</title></rect>`:
+    `<circle class="chart-point" tabindex="0" aria-label="${tip}" data-tip="${tip}" cx="${xx}" cy="${yy}" r="15" fill="transparent"><title>${tip}</title></circle><circle cx="${xx}" cy="${yy}" r="5" fill="var(--panel)" stroke="${v.estimated?'var(--warn)':'var(--mint)'}" stroke-width="2.5" pointer-events="none"/>`;
    }
    if(bar&&(i%Math.max(1,Math.ceil(items.length/4))===0||i===items.length-1)){
     if(i!==items.length-1&&items.length-1-i<Math.ceil(items.length/4))continue;
@@ -266,7 +275,7 @@ const TripStats=(()=>{
   $('body').innerHTML=`<div class="a-page">
    <div class="a-filter"><label>Időszak<select id="a-period"><option value="365">Utolsó 365 nap</option><option value="90">Utolsó 90 nap</option><option value="year">Idei év</option><option value="prevyear">Előző év</option><option value="purchase" ${available.purchase?'':'disabled'}>Vásárlás óta</option><option value="all">Összes adat</option><option value="custom">Egyéni időszak</option></select></label>
    <label>Kezdőnap<input type="date" id="a-start" max="${today}"></label><label>Zárónap<input type="date" id="a-end" max="${today}"></label></div>
-   <div id="a-content"></div></div>`;
+   <div id="a-quality"></div><div id="a-content"></div></div>`;
   $('a-period').value=state.kind;$('a-start').value=state.start;$('a-end').value=state.end;
   const periodChange=()=>{
    state.start=$('a-start').value;state.end=$('a-end').value;state.kind='custom';$('a-period').value='custom';paint();
@@ -274,6 +283,7 @@ const TripStats=(()=>{
   $('a-start').onchange=$('a-end').onchange=periodChange;
   $('a-period').onchange=()=>{state.kind=$('a-period').value;if(state.kind!=='custom')Object.assign(state,windowFor(data,vehicle,state.kind,today));$('a-start').value=state.start;$('a-end').value=state.end;paint()};
   const model=mileage(data,vehicle,today);
+  DataQuality.render($('a-quality'),data,vehicle,today,model);
   function paint(){
    const {start,end}=state;
    if(!start||!end||!rangeValid(start,end)||end>today){$('a-content').innerHTML='<p class="warning" role="status">Adj meg érvényes, nem jövőbeli kezdő- és zárónapot.</p>';return}
@@ -286,23 +296,22 @@ const TripStats=(()=>{
    const comparison=periodBefore(start,end),previous=comparison?fuelMetrics(data,vehicle,comparison.start,comparison.end):null,current=fuelMetrics(data,vehicle,start,end);
    const fuelConflict=model.conflicts.some(v=>v.from<=end&&v.to>=(comparison?.start||start));
    const effect=fuelConflict?null:compareFuel(previous,current);
-   const chartGroup=group.slice(-24).map(v=>({label:v.key,value:v.km,tip:v.key+' · '+fmtKm(v.km)+' · '+statusDist(v)}));
-   const chartPoints=points.map(v=>({label:v.date.slice(2).replaceAll('-','.'),time:day(v.date),value:v.odo,tip:date(v.date)+' · '+fmtKm(v.odo)+' · '+v.source}));
+   const chartGroup=group.slice(-24).map(v=>({label:v.key,value:v.km,estimated:v.estimated,tip:v.key+' · '+fmtKm(v.km)+' · '+statusDist(v)}));
+   const chartPoints=points.map(v=>({label:v.date.slice(2).replaceAll('-','.'),time:day(v.date),value:v.odo,estimated:v.estimated,tip:date(v.date)+' · '+fmtKm(v.odo)+' · '+v.source+(v.estimated?' · becsült':'')}));
    $('a-content').innerHTML=`<section class="a-panel"><div class="a-section-head"><h3>Futásteljesítmény</h3><span class="a-period-label">${esc(periodText(start,end))}</span></div>
-   <div class="a-metrics">${metric('Időszak megtett útja',fmtKm(m.km),statusDist(m))}${metric('Méréssel határolt napok',m.days+' / '+m.totalDays,m.days<m.totalDays?'Hiányos lefedettség':'Teljes lefedettség')}${metric('Évesített futás',fmtKm(annual),annual==null?'Legalább 30 határolt nap kell':'Becslés a lefedett napok alapján')}${metric('Vásárlás óta',fmtKm(since?.km),since?statusDist(since):'Vásárlási dátum hiányzik')}</div>
-   ${model.conflicts.length?'<p class="warning">Az előzményekben '+model.conflicts.length+' csökkenő óraállás található. Az érintett időszakokhoz nem számolunk megtett utat.</p>':''}
-   ${model.bad.length?'<p class="warning">'+model.bad.length+' hiányzó, hibás vagy jövőbeli óraállás/dátum kimaradt.</p>':''}
-   <div class="a-chart-grid"><article class="a-chart-card"><h4>Rögzített kilométeróra</h4><p class="muted">${firstPoint?esc(fmtKm(firstPoint.odo)+' – '+fmtKm(lastPoint.odo)):'Az időszakban nincs óraállás.'}</p>${svgChart(chartPoints)}<small class="muted">Időarányos tengely · érintsd meg a pontokat a dátum és az érték megjelenítéséhez.</small></article>
-   <article class="a-chart-card"><div class="a-section-head"><h4>Megoszlás</h4><select id="a-group" aria-label="Futásteljesítmény bontása"><option value="month">Havi</option><option value="year">Éves</option></select></div>${svgChart(chartGroup,true)}<small class="muted">Időszakhatáron átnyúló szakaszoknál becsült eloszlás; hiányzó adatoknál nincs oszlop.</small>${group.length>24?'<small class="muted">A diagram az utolsó 24 időszakot mutatja. A táblázat teljes.</small>':''}</article></div>
+   <div class="a-metrics">${metric('Időszak megtett útja',fmtKm(m.km),statusDist(m))}${metric('Óraállással határolt napok',m.days+' / '+m.totalDays,m.days<m.totalDays?'Hiányos lefedettség':'Teljes lefedettség')}${metric('Évesített futás',fmtKm(annual),annual==null?'Legalább 30 határolt nap kell':'Becslés a lefedett napok alapján')}${metric('Vásárlás óta',fmtKm(since?.km),since?statusDist(since):'Vásárlási dátum hiányzik')}</div>
+   ${m.conflict?'<p class="warning">Az időszakban ellentmondásos óraállás van. A megtett út nem számolható ki. Fent az Adatminőség panelen javítható.</p>':''}
+   <div class="a-chart-grid"><article class="a-chart-card"><h4>Kilométeróra-előzmény</h4><p class="muted">${firstPoint?esc(fmtKm(firstPoint.odo)+' – '+fmtKm(lastPoint.odo)):'Az időszakban nincs óraállás.'}</p>${svgChart(chartPoints)}<small class="muted">Időarányos tengely · a pontokon a forrás és a dátum. Borostyán: becsült.</small></article>
+   <article class="a-chart-card"><div class="a-section-head"><h4>Megoszlás</h4><select id="a-group" aria-label="Futásteljesítmény bontása"><option value="month">Havi</option><option value="year">Éves</option></select></div>${svgChart(chartGroup,true)}<small class="muted">Időszakhatáron átnyúló szakaszoknál becsült eloszlás; hiányzó adatoknál nincs oszlop. Borostyán: becsült.</small>${group.length>24?'<small class="muted">A diagram az utolsó 24 időszakot mutatja. A táblázat teljes.</small>':''}</article></div>
    <details class="a-detail"><summary>Futásteljesítmény részletei</summary>${tbl(['Időszak','Megtett út','Határolt napok','Számítás'],group.map(v=>[v.key,fmtKm(v.km),v.days+' / '+v.totalDays,statusDist(v)]))}
     <p class="muted">Az előző mérés utáni naptól a következő mérésig egyenletes eloszlást feltételezünk, ha a szakasz átlép egy időszakhatárt. A méréseken kívüli napokra nincs becslés. Az azonos napi mérések különbsége az adott naphoz tartozik, teljes lefedett napot nem ad. Az évesített érték nem garantált előrejelzés.</p>
     <p class="muted">Teljes megfigyelési tartomány: ${first?esc(periodText(first,last)):'—'}.</p></details>
-    <details class="a-detail"><summary>Óraállás-előzmények (${points.length})</summary>${tbl(['Dátum','Óraállás','Forrás'],points.slice().reverse().map(v=>[date(v.date),fmtKm(v.odo),v.source]))}
-    ${model.conflicts.length?tbl(['Korábbi mérés','Óraállás','Következő mérés','Óraállás'],model.conflicts.map(v=>[date(v.from),fmtKm(v.previous),date(v.to),fmtKm(v.current)])):''}</details></section>
+    <details class="a-detail"><summary>Óraállás-előzmények (${points.length})</summary>${tbl(['Dátum','Óraállás','Forrás'],points.slice().reverse().map(v=>[date(v.date),fmtKm(v.odo),v.source+(v.estimated?' · becsült':'')]))}
+    </details></section>
    <section class="a-panel"><div class="a-section-head"><h3>Üzemanyagköltség változása</h3><span class="a-period-label">Ft / 100 km</span></div>
     <p class="muted">Tájékoztató számítás a tankolásokból, azonos hosszúságú közvetlenül előző időszakkal összevetve. ${comparison?esc(periodText(comparison.start,comparison.end)):''}</p>
-    ${effect?`<div class="a-metrics a-effect">${metric('Korábbi költség',fmtFt(previous.rate))}${metric('Jelenlegi költség',fmtFt(current.rate))}${metric('Árhatás',fmtSigned(effect.priceEffect))}${metric('Fogyasztási hatás',fmtSigned(effect.consumptionEffect))}${metric('Együttes változás',fmtSigned(effect.difference))}</div>
-    ${tbl(['Mutató','Előző','Kiválasztott'],[['Átlagos fizetett egységár',money(previous.price,2)+' Ft/L',money(current.price,2)+' Ft/L'],['Szakaszfogyasztás',money(previous.consumption,2)+' L/100 km',money(current.consumption,2)+' L/100 km'],['Szakaszok száma',previous.count,current.count],['Értékelhető út',fmtKm(previous.km),fmtKm(current.km)],['Kimaradt bejegyzések',previous.skipped,current.skipped],['Átnyúló szakaszok',previous.overlap,current.overlap]])}`:'<p class="a-empty">'+(fuelConflict?'Az összehasonlítás elmaradt: az érintett óraállások ellentmondásosak.':'Az összehasonlításhoz mindkét időszakban kell legalább egy értékelhető tankolási szakasz.')+'</p>'}
+    ${effect?`${previous.estimated||current.estimated?'<p class="warning">Az összehasonlítás becsült óraállásokat is tartalmaz.</p>':''}<div class="a-metrics a-effect">${metric('Korábbi költség',fmtFt(previous.rate))}${metric('Jelenlegi költség',fmtFt(current.rate))}${metric('Árhatás',fmtSigned(effect.priceEffect))}${metric('Fogyasztási hatás',fmtSigned(effect.consumptionEffect))}${metric('Együttes változás',fmtSigned(effect.difference))}</div>
+    ${tbl(['Mutató','Előző','Kiválasztott'],[['Átlagos fizetett egységár',money(previous.price,2)+' Ft/L',money(current.price,2)+' Ft/L'],['Szakaszfogyasztás',money(previous.consumption,2)+' L/100 km',money(current.consumption,2)+' L/100 km'],['Szakaszok száma',previous.count,current.count],['Értékelhető út',fmtKm(previous.km),fmtKm(current.km)],['Kimaradt bejegyzések',previous.skipped,current.skipped],['Átnyúló szakaszok',previous.overlap,current.overlap],['Becsült óraállású szakaszok',previous.estimated,current.estimated]])}`:'<p class="a-empty">'+(fuelConflict?'Az összehasonlítás elmaradt: az érintett óraállások ellentmondásosak.':'Az összehasonlításhoz mindkét időszakban kell legalább egy értékelhető tankolási szakasz.')+'</p>'}
     <details class="a-detail"><summary>Számítás és korlátok</summary><p class="muted">A lezáró tankolás dátuma dönti el, melyik időszakhoz tartozik egy szakasz. Az effektív ár a szakaszok kifizetett összege osztva a literrel; a fogyasztás összes liter / összes km × 100. Az árhatás az árváltozás és a két fogyasztás középértékének szorzata. A fogyasztási hatás hasonlóan a fogyasztásváltozás és a két ár középértékének szorzata. Az eredmény a Ft/100 km változása, a futástáv változásától függetlenül. Kerekítés miatt 1 Ft eltérés lehet. Részleges és összevont tankolások, üzemanyag-keverék vagy hiányzó rekordok torzíthatnak.</p></details></section>
    <section class="a-panel"><div class="a-section-head"><h3>Időszaki költségriport</h3><button type="button" id="a-export" class="primary">PDF mentése</button></div>
     <details class="a-detail a-category"><summary>Költségkategóriák (<span id="a-cat-count"></span>)</summary>
@@ -334,7 +343,7 @@ const TripStats=(()=>{
   const report=document.createElement('article');
   report.className='history-report';
   const sec=(h,headers,rows)=>'<section><h3>'+esc(h)+'</h3>'+reportTable(headers,rows)+'</section>';
-  report.innerHTML='<h2>Időszaki költségriport</h2><h3>'+esc(carName)+'</h3><p>'+esc(period)+'</p><p class="report-meta">CarExpense Tracker v3.3.0 BÉTA · Helyi adatállomány · Saját költségek · '+categoryCount+' kiválasztott kategória</p><p>Összesen '+esc(ft(s.total))+' · '+s.rows.length+' rekord.</p>'+
+  report.innerHTML='<h2>Időszaki költségriport</h2><h3>'+esc(carName)+'</h3><p>'+esc(period)+'</p><p class="report-meta">CarExpense Tracker v3.4 RC1 · Helyi adatállomány · Saját költségek · '+categoryCount+' kiválasztott kategória</p><p>Összesen '+esc(ft(s.total))+' · '+s.rows.length+' rekord.</p>'+
    (s.bad?'<p>Hibás dátumú vagy összegű kihagyott rekordok: '+s.bad+'</p>':'')+
    sec('Költségkategóriák',['Típus','Kategória','Tételek','Összeg'],s.categories.map(r=>[types[r.type],r.category,r.count,ft(r.cost)]))+
    sec('Havi bontás',['Hónap','Üzemanyag','Szerviz','Egyéb','Összesen'],[...s.monthly].sort((a,b)=>a[0].localeCompare(b[0])).map(([k,v])=>[k,ft(v.fuel),ft(v.services),ft(v.expenses),ft(v.fuel+v.services+v.expenses)]))+

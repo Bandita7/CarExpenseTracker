@@ -1,4 +1,4 @@
-/* CarExpense Tracker 3.3.0. A felület a meglévő adatkezelőt és az eredeti űrlapmezőket használja. */
+/* CarExpense Tracker 3.4.0. A felület a meglévő adatkezelőt és az eredeti űrlapmezőket használja. */
 const Cockpit=(()=>{
  'use strict';
  const icons={
@@ -143,11 +143,11 @@ const Cockpit=(()=>{
   }
   const lines=[0,1,2].map(n=>`<text x="0" y="${22+n*60}">${money(hi-(hi-lo)*n/2,1)}</text><path d="M46 ${17+n*60}H404" stroke="var(--line)" stroke-dasharray="4 5"/>`).join('');
   const marks=xy.map(([x,y],i)=>{
-   const p=samples[i],tip=date(p.date)+' · '+money(p.consumption,2)+' L/100 km · '+km(p.distance);
+   const p=samples[i],tip=date(p.date)+' · '+money(p.consumption,2)+' L/100 km · '+km(p.distance)+(p.estimated?' · becsült óraállás':'');
   const label=samples.length<=6||(samples.length-1-i)%2===0;
    return `${label?`<text x="${x}" y="167" text-anchor="middle">${esc(p.date.slice(5).replace('-','.'))}</text>`:''}
    ${i===samples.length-1?`<circle cx="${x}" cy="${y}" r="10" fill="var(--mint)" opacity=".22"/>`:''}
-   <circle class="chart-point" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}" cx="${x}" cy="${y}" r="4.7" fill="var(--panel)" stroke="var(--mint)" stroke-width="2.6"><title>${esc(tip)}</title></circle>`;
+   <circle class="chart-point" tabindex="0" data-tip="${esc(tip)}" aria-label="${esc(tip)}" cx="${x}" cy="${y}" r="4.7" fill="var(--panel)" stroke="${p.estimated?'var(--warn)':'var(--mint)'}" stroke-width="2.6"><title>${esc(tip)}</title></circle>`;
   }).join('');
   return `<svg class="b-plot" viewBox="0 0 424 178" role="group" aria-label="Fogyasztás tankolási szakaszonként" data-chart-tooltip="1">
    <defs><linearGradient id="b-fade" x2="0%" y2="100%"><stop stop-color="var(--mint)" stop-opacity=".24"/><stop offset="100%" stop-color="var(--mint)" stop-opacity=".012"/></linearGradient></defs>
@@ -166,7 +166,7 @@ const Cockpit=(()=>{
   const paint=()=>{
    count=Number(select.value);
    const {samples,avg}=sampleWindow(points,count);
-   $('b-series').innerHTML=`<div class="b-number">${avg===null?'—':money(avg,2)} <small>L/100 km</small></div>${lineChart(samples)}`;
+   $('b-series').innerHTML=`<div class="b-number">${avg===null?'—':money(avg,2)} <small>L/100 km</small></div>${samples.some(p=>p.estimated)?'<small class="muted">Becsült óraállást is tartalmaz.</small>':''}${lineChart(samples)}`;
   };
   select.onchange=paint;paint();
  }
@@ -259,15 +259,14 @@ const Cockpit=(()=>{
   paint();
  }
  function fuelForm(editor,id){
-  const form=$('editform'),grid=$('formfields'),actions=form.querySelector('.actions'),host=editor.querySelector('.camera-assist');
+  const form=$('editform'),grid=$('formfields'),actions=form.querySelector('.actions');
   document.body.classList.add('b-writing');editor.classList.add('b-transaction');selectPage(true);
   if(id)$('b-new').innerHTML=icon('pump')+'Szerkesztés';
   const context=document.createElement('div');context.className='b-context';context.innerHTML=hero()+trend();
   editor.replaceChildren(context,form);bindTrend();
   const title=document.createElement('div');title.className='b-action-title';
   title.innerHTML=`<h3>${id?'Tankolás módosítása':'Új tankolás'}</h3>`;
-  const scan=$('camera-receipt-gallery');
-  scan.innerHTML=icon('scan')+'Blokk beolvasása';title.append(scan);form.prepend(title);
+  form.prepend(title);
   const control=key=>form.querySelector('[data-key="'+key+'"]');
   const order=['odometer','date','liters','unitPrice','fuelType','notes','full','aggregate','totalCost'];
   const labels={odometer:'Kilométeróra',liters:'Mennyiség',unitPrice:'Egységár',date:'Dátum',totalCost:'Fizetendő'};
@@ -297,16 +296,6 @@ const Cockpit=(()=>{
   update();
   const save=actions.querySelector('[type="submit"]');
   save.innerHTML=icon('check')+(id?'Módosítás mentése':'Tankolás mentése');
-  const details=host.querySelector('details');
-  const summary=details.querySelector('summary');
-  summary.innerHTML=icon('paste')+'Blokkszöveg / Élő szöveg';
-  host.insertBefore(save,details);actions.prepend(details);
-  const result=$('camera-result'),initial=result.textContent;
-  result.textContent='';
-  details.ontoggle=()=>{
-   if(details.open&&!result.textContent)result.textContent=initial;
-   if(!details.open&&result.textContent===initial)result.textContent='';
-  };
   $('cancel').addEventListener('click',()=>{render();top()});
   top();
  }
@@ -314,8 +303,7 @@ const Cockpit=(()=>{
   if(tab!=='fuel')return;
   const bar=$('toolbar'),plus=bar.querySelector('.primary');
   plus.innerHTML=icon('plus')+'Új tankolás';
-  const [,scan,bulk,reset,backupButton]=bar.querySelectorAll('button');
-  scan.innerHTML=icon('scan')+'Blokk beolvasása';scan.className='b-scan-shortcut';
+  const [,bulk,reset,backupButton]=bar.querySelectorAll('button');
   const search=bar.querySelector('[type=search]');
   const filters=document.createElement('div');filters.id='b-extra';filters.hidden=!(listStart||listEnd);
   const more=document.createElement('button');more.type='button';more.id='b-filters';
@@ -327,7 +315,7 @@ const Cockpit=(()=>{
    hint.append(el);filters.append(hint);
   }
   filters.append(reset,backupButton,bulk);
-  bar.append(scan,search,more,filters);
+  bar.append(search,more,filters);
  }
  return {checks,nav,hero,newFuel,selectPage,dashboard,journal,fuelForm,setupFirst,listTools,distanceInfo,sampleWindow,lineChart};
 })();

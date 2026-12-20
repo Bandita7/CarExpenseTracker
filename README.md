@@ -1,3 +1,38 @@
+# CarExpense Tracker v3.4 RC1 (3.4.0)
+
+Lezárásra jelölt kiadás a v3.3.0 BÉTA alapján. A sötétzöld B dizájn megmarad.
+
+## Frissítés
+
+1. Minden eszközön készíts friss JSON-biztonsági mentést a **Beállítások → Adatkezelés** alatt. Ha van függő szinkron, az adatok ellenőrzése után fejezd be a jelenlegi kiadásban.
+2. A ZIP teljes tartalmával frissítsd a GitHub Pages projektedet a meglévő mappaszerkezettel és változatlan webcímmel. Az új fájlok: `ui/quality.js`, `ui/quality.css`. A korábbi `ocr-engine.js` fájlt töröld a repóból. A meglévő `.github` munkafolyamat megmaradt.
+3. Online indítsd el az alkalmazást, aktiváld az esetleg felajánlott frissítést. A Névjegyben **v3.4 RC1** szerepel. A készülék adatbázisát ne töröld.
+4. Frissíts minden eszközt a közös Drive-szinkron újbóli használata előtt. Ellenőrizd a korábbi rekordokat, fotókat, összegeket.
+
+## Újdonságok
+
+- **Egyszerű tankolás.** Kézi adatbevitel, automatikus összegszámítás. A blokkfotó, OCR-motor, élő/másolt szöveg automatikus feldolgozása és ehhez tartozó vezérlők megszűntek. A jármű fedőképe továbbra is használható. A blokkfelismeréshez a v3.3.0 forrása megőrizhető külön archivált kiadásban.
+- **Statisztikák → Adatminőség.** A kiválasztott autó teljes előzménye, függetlenül a statisztika időszakától. A csökkenő óraállásoknál minden érintett forrásrekord dátuma, km-e és Szerkesztés gombja látszik. Hibás vagy hiányzó mérés, dátum és alapvető költségadat is ellenőrizhető. Mentés vagy Mégse után a program visszalép az adatminőséghez és frissíti a listát. Nem dönti el automatikusan, melyik adat a helytelen. Az ellentmondásos útérték továbbra sem számolható ki.
+- **Gumiciklusok.** Hiányos vagy hibás határadatok, átfedések, nem egyértelmű garnitúra és több nyitott ciklus jelzése. A hiányzó időszak vagy km-rés észrevétel (lehet szándékos). Azonos napon és km-nél végzett csere nem hiba. A ciklus km és a felszerelt állapot a szerkesztett rekord mentésekor a határokból számolódik. Több nyitott ciklusnál előbb javítani kell az előzményeket, utána lehet új cserét rögzíteni.
+- **Becsült előzmények.** A rekord szerkesztésénél jelölhető, a gumiciklus két határánál külön-külön. A becslés elfogadása nem rejti el a valódi időrendi ellentmondást. A statisztikában, érintett km-alapú számításoknál és PDF-előéletben becsült jelzés található; a grafikonon a becsült pontok/oszlopok borostyánszínűek. Pontosan egybeeső becsült és dokumentált mérésnél a dokumentált mérés az elsődleges. A korábbi szabad szöveges megjegyzésekből nem következtetünk automatikusan becslésre.
+- **Adatbiztonság.** Az eddigi adatbázis és v2 JSON-séma változatlan, opcionális, rekordhoz tartozó true jelzők kerülhetnek bele: `estimatedOdo`, `estimatedPurchase`, `estimatedMounted`, `estimatedRemoved`. A meglévő azonosítók, rekordok és képek megmaradnak. Az audit csak olvas; kizárólag kifejezett mentés ír adatot. A Drive összeolvasztási algoritmusa nem változott, a jelölők is a rekord részeként szinkronizálódnak.
+
+## Ellenőrzés és korlátok
+
+Helyi automatizált teszt:
+```sh
+node --test tests/*.test.cjs
+node scripts/release-check.cjs
+```
+
+A kiadás a korábbi teszteket megtartja, kivéve a már eltávolított OCR-funkció tesztjeit. Új tesztek az audit, számítás, becslések, riport és a két elkülönített szimulált készülék szinkronfolyamatára. A tényleges iPhone/iPad/Firefox és valódi Google-fiókos szinkron végső ellenőrzése a TESTPLAN.md alapján szükséges. A Drive nem kínál ehhez az alkalmazáshoz garantált atomi többkészülékes feltöltést; egyidejű módosítás esetén az előzmények megmaradnak, az ütközés feloldását kérheti a program. Nem javasolt élő adatokkal szándékosan ütközést előidézni.
+
+---
+
+## Archív kiadási jegyzetek
+
+Az alábbiak a régi verziók leírásai. Az OCR-re, kamerára, verzióra és frissítési lépésekre vonatkozó részek **nem** alkalmazandók az RC1 kiadásra.
+
 # CarExpense Tracker v3.3.0 BÉTA
 
 A v3.2 hátralévő és a v3.3 tervezett funkcióinak közös kiadása, a v3.2.7 kipróbált sötétzöld felületére építve.
